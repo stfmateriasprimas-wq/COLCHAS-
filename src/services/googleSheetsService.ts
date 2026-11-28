@@ -3,6 +3,7 @@ import { calculateWorkingDays } from './slaCalculator';
 import { getUsuariosList } from './authService';
 import { isOpDeleted } from './deletedOpsService';
 import { getOpStatusOverride, saveOpStatusOverride, clearOpStatusOverride } from './opStatusOverrideService';
+import { safeLocalStorageSet, safeLocalStorageGet, safeLocalStorageRemove, pruneStorageCaches } from './safeStorage';
 
 export { getOpStatusOverride, saveOpStatusOverride, clearOpStatusOverride };
 
@@ -206,8 +207,8 @@ export function markMonitoreoOpAsConsumed(op: string): void {
     const numClean = cleanDigits ? parseInt(cleanDigits, 10).toString() : '';
     const current = getConsumedMonitoreoOps();
     const toAdd = [rawClean, cleanNoP, cleanDigits, numClean].filter(Boolean);
-    const updated = Array.from(new Set([...current, ...toAdd]));
-    localStorage.setItem(CONSUMED_MONITOREO_OPS_KEY, JSON.stringify(updated));
+    const updated = Array.from(new Set([...current, ...toAdd])).slice(-150);
+    safeLocalStorageSet(CONSUMED_MONITOREO_OPS_KEY, JSON.stringify(updated));
   }
 }
 
@@ -216,7 +217,7 @@ const APPS_SCRIPT_STORAGE_KEY = 'STF_APPS_SCRIPT_WEBAPP_URL';
 
 export function getAppsScriptUrl(): string {
   if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem(APPS_SCRIPT_STORAGE_KEY);
+    const saved = safeLocalStorageGet(APPS_SCRIPT_STORAGE_KEY);
     if (saved && saved.trim()) return saved.trim();
   }
   return DEFAULT_APPS_SCRIPT_URL;
@@ -224,7 +225,7 @@ export function getAppsScriptUrl(): string {
 
 export function setAppsScriptUrl(url: string): void {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(APPS_SCRIPT_STORAGE_KEY, url.trim());
+    safeLocalStorageSet(APPS_SCRIPT_STORAGE_KEY, url.trim());
   }
 }
 
@@ -232,9 +233,14 @@ export function setAppsScriptUrl(url: string): void {
  * Función genérica y segura para enviar POST a Google Apps Script
  * - Utiliza Content-Type: 'text/plain;charset=utf-8' para evitar preflight OPTIONS de CORS en Vercel
  * - Incluye redirect: 'follow' para gestionar los 302 Redirects de Google Apps Script
+ * - Auto-reintento resiliente con backoff ante concurrencia ("Servidor ocupado") para creación simultánea ZF / Calidad
  * - Muestra console.error detallado en caso de fallo de red o error de servidor
  */
-export async function sendAppsScriptPost(action: string, payload: any): Promise<{ success: boolean; message: string; data?: any }> {
+export async function sendAppsScriptPost(
+  action: string, 
+  payload: any,
+  retryCount: number = 0
+): Promise<{ success: boolean; message: string; data?: any }> {
   const webAppUrl = getAppsScriptUrl();
   if (!webAppUrl) {
     const errorMsg = 'URL de Google Apps Script no configurada en el sistema.';
@@ -268,6 +274,15 @@ export async function sendAppsScriptPost(action: string, payload: any): Promise<
     if (res.ok) {
       try {
         const json = await res.json();
+        
+        // Manejo de concurrencia: Si otro usuario está creando una OP y el script lock está temporalmente tomado
+        const isBusy = json.status === 'error' && String(json.message || '').toLowerCase().includes('servidor ocupado');
+        if (isBusy && retryCount < 2) {
+          console.warn(`[Google Apps Script Concurrencia] Servidor ocupado procesando otra orden. Reintentando (${retryCount + 1}/2) en 2.5s...`);
+          await new Promise(r => setTimeout(r, 2500));
+          return await sendAppsScriptPost(action, payload, retryCount + 1);
+        }
+
         const isSuccess = json.status === 'success' || (json.status !== 'error' && !json.error && json.error !== false);
         return {
           success: isSuccess,
@@ -774,13 +789,30 @@ export function saveOpPhotosToCache(
     memoryPhotosCache[opNumber] = item;
     memoryPhotosCache[targetOp] = item;
 
-    // Persistir en localStorage
-    const raw = localStorage.getItem(OP_PHOTOS_CACHE_KEY);
-    const cache: Record<string, OpPhotosCacheItem> = raw ? JSON.parse(raw) : {};
+    // Persistir en localStorage de forma segura
+    const raw = safeLocalStorageGet(OP_PHOTOS_CACHE_KEY);
+    let cache: Record<string, OpPhotosCacheItem> = {};
+    if (raw) {
+      try {
+        cache = JSON.parse(raw);
+      } catch (e) {
+        cache = {};
+      }
+    }
+
+    // Podar el caché si supera 80 elementos para no agotar la cuota de localStorage
+    const keys = Object.keys(cache);
+    if (keys.length > 80) {
+      const sortedKeys = keys.sort((k1, k2) => (cache[k1]?.updatedAt || 0) - (cache[k2]?.updatedAt || 0));
+      for (let i = 0; i < 30; i++) {
+        delete cache[sortedKeys[i]];
+      }
+    }
+
     cache[cleanOp] = item;
     if (cleanDigits) cache[cleanDigits] = item;
     cache[targetOp] = item;
-    localStorage.setItem(OP_PHOTOS_CACHE_KEY, JSON.stringify(cache));
+    safeLocalStorageSet(OP_PHOTOS_CACHE_KEY, JSON.stringify(cache));
   } catch (e) {
     console.warn('Error saving op photos to cache:', e);
   }
@@ -832,8 +864,8 @@ export function removeLocalCreatedOp(opNumberOrId: string, ref?: string, color?:
       }
       return false;
     });
-    localStorage.setItem(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
-    localStorage.setItem('stf_colchas_local_created_ops', JSON.stringify(updated));
+    safeLocalStorageSet(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
+    safeLocalStorageRemove('stf_colchas_local_created_ops');
   } catch (e) {
     console.warn('Error en removeLocalCreatedOp:', e);
   }
@@ -853,6 +885,16 @@ export function isExactSameColcha(a: SolicitudColcha, b: SolicitudColcha): boole
   }
   if ((cleanRefA && !cleanRefB) || (!cleanRefA && cleanRefB)) {
     return false;
+  }
+
+  // BLINDAJE INMUTABLE DE CONCURRENCIA: CALIDAD ZF (PRE_SOLICITUD) vs CALIDAD STF (SOLICITADO)
+  // Si uno está en PRE_SOLICITUD (creado por Atelier ZF) y el otro en SOLICITADO (creado por Calidad STF / Planta),
+  // son registros diferentes en distintas etapas iniciales que NUNCA deben sobreescribirse ni colisionar.
+  if (a.estado && b.estado && a.estado !== b.estado) {
+    if ((a.estado === 'PRE_SOLICITUD' && b.estado === 'SOLICITADO') || 
+        (a.estado === 'SOLICITADO' && b.estado === 'PRE_SOLICITUD')) {
+      return false;
+    }
   }
 
   // Si uno está FINALIZADO en base de datos remota pero el local es una solicitud recién creada en proceso,
@@ -885,23 +927,10 @@ export function saveLocalCreatedOp(newOp: SolicitudColcha): void {
       };
     }
 
-    try {
-      localStorage.setItem(LOCAL_CREATED_OPS_KEY, JSON.stringify([opToStore, ...filtered]));
-      localStorage.setItem('stf_colchas_local_created_ops', JSON.stringify([opToStore, ...filtered]));
-    } catch (quotaErr) {
-      console.warn('QuotaExceeded al guardar en localStorage, podando datos pesados:', quotaErr);
-      const safeFiltered = filtered.slice(0, 10).map(item => ({
-        ...item,
-        fotoMuestraUrl: (item.fotoMuestraUrl && item.fotoMuestraUrl.startsWith('http')) ? item.fotoMuestraUrl : undefined,
-        fotoCalidadUrl: (item.fotoCalidadUrl && item.fotoCalidadUrl.startsWith('http')) ? item.fotoCalidadUrl : undefined
-      }));
-      const safeNewOp = {
-        ...newOp,
-        fotoMuestraUrl: (newOp.fotoMuestraUrl && newOp.fotoMuestraUrl.startsWith('http')) ? newOp.fotoMuestraUrl : undefined
-      };
-      localStorage.setItem(LOCAL_CREATED_OPS_KEY, JSON.stringify([safeNewOp, ...safeFiltered]));
-      localStorage.setItem('stf_colchas_local_created_ops', JSON.stringify([safeNewOp, ...safeFiltered]));
-    }
+    // Mantener un historial local acotado (máximo 15 OPs locales) para evitar sobrecarga de almacenamiento
+    const opList = [opToStore, ...filtered].slice(0, 15);
+    safeLocalStorageSet(LOCAL_CREATED_OPS_KEY, JSON.stringify(opList));
+    safeLocalStorageRemove('stf_colchas_local_created_ops');
 
     // Sincronizar inmediatamente con caché persistente de fotos
     try {
@@ -969,7 +998,7 @@ export function updateLocalOpStatus(
     }
     return item;
   });
-  localStorage.setItem(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
+  safeLocalStorageSet(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
 }
 
 /**
@@ -1016,7 +1045,7 @@ export function updateLocalOpPhoto(
     }
     return item;
   });
-  localStorage.setItem(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
+  safeLocalStorageSet(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
 
   // 3. Actualizar caché global de base de datos
   try {
@@ -1056,7 +1085,7 @@ const CACHED_BASE_DATOS_KEY = 'STF_CACHED_BASE_DE_DATOS_V2';
 
 export function getCachedSolicitudes(): SolicitudColcha[] {
   if (typeof window !== 'undefined') {
-    const raw = localStorage.getItem(CACHED_BASE_DATOS_KEY);
+    const raw = safeLocalStorageGet(CACHED_BASE_DATOS_KEY);
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -1091,15 +1120,25 @@ export function saveCachedSolicitudes(ops: SolicitudColcha[]): void {
   if (typeof window !== 'undefined' && Array.isArray(ops)) {
     try {
       const activeOnly = ops.filter(item => !isOpDeleted(item.op)).map(item => {
-        if (item.fotoMuestraUrl && item.fotoCalidadUrl && isSamePhoto(item.fotoMuestraUrl, item.fotoCalidadUrl)) {
-          return {
-            ...item,
-            fotoMuestraUrl: undefined
-          };
+        let f1 = item.fotoMuestraUrl;
+        let f2 = item.fotoCalidadUrl;
+        if (f1 && f2 && isSamePhoto(f1, f2)) {
+          f1 = undefined;
         }
-        return item;
+        // Descartar imágenes en Base64 masivas en caché general para proteger cuota
+        if (typeof f1 === 'string' && f1.startsWith('data:image/')) {
+          f1 = undefined;
+        }
+        if (typeof f2 === 'string' && f2.startsWith('data:image/')) {
+          f2 = undefined;
+        }
+        return {
+          ...item,
+          fotoMuestraUrl: f1,
+          fotoCalidadUrl: f2
+        };
       });
-      localStorage.setItem(CACHED_BASE_DATOS_KEY, JSON.stringify(activeOnly));
+      safeLocalStorageSet(CACHED_BASE_DATOS_KEY, JSON.stringify(activeOnly));
     } catch (e) {
       console.warn('Error storing cached solicitudes in localStorage:', e);
     }
@@ -2028,7 +2067,7 @@ export async function pushColfactoryObservationToSheets(
       }
       return item;
     });
-    localStorage.setItem(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
+    safeLocalStorageSet(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
   }
 
   // 2. Enviar a Google Apps Script para impactar directamente en Columna L (12)
@@ -2360,7 +2399,7 @@ export async function uploadMissingOpPhotos(
         }
         return item;
       });
-      localStorage.setItem(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
+      safeLocalStorageSet(LOCAL_CREATED_OPS_KEY, JSON.stringify(updated));
 
       try {
         const cachedOps = getCachedSolicitudes();
@@ -2492,7 +2531,7 @@ const LOCAL_ALERTAS_ROWS_KEY = 'STF_LOCAL_ALERTAS_SHEET_ROWS';
 
 export function getLocalAlertasRows(): AlertaSheetRow[] {
   if (typeof window !== 'undefined') {
-    const raw = localStorage.getItem(LOCAL_ALERTAS_ROWS_KEY);
+    const raw = safeLocalStorageGet(LOCAL_ALERTAS_ROWS_KEY);
     if (raw) {
       try {
         return JSON.parse(raw);
@@ -2506,7 +2545,7 @@ export function getLocalAlertasRows(): AlertaSheetRow[] {
 
 export function saveLocalAlertasRows(rows: AlertaSheetRow[]): void {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(LOCAL_ALERTAS_ROWS_KEY, JSON.stringify(rows));
+    safeLocalStorageSet(LOCAL_ALERTAS_ROWS_KEY, JSON.stringify(rows));
   }
 }
 

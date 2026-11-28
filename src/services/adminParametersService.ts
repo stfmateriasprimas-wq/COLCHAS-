@@ -1,6 +1,8 @@
 // Centralized Administrator Parameters Service for STF Group System
 // Allows Edwin (Admin) to configure thresholds, SLAs, targets, and productivity ranges in real-time.
 
+import { safeLocalStorageSet, safeLocalStorageGet } from './safeStorage';
+
 export interface AdminParametersState {
   // TAB 1: TASA DE APROBACIÓN
   tasaAprobacion: {
@@ -78,7 +80,7 @@ const listeners: Array<(params: AdminParametersState) => void> = [];
 
 export function getAdminParameters(): AdminParametersState {
   if (typeof window !== 'undefined') {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = safeLocalStorageGet(STORAGE_KEY);
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -114,7 +116,7 @@ export function saveAdminParameters(params: Partial<AdminParametersState>): Admi
   };
 
   if (typeof window !== 'undefined') {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    safeLocalStorageSet(STORAGE_KEY, JSON.stringify(updated));
   }
 
   // Notify active subscribers

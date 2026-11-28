@@ -1,4 +1,5 @@
 import { SectorType, DictamenType } from '../types';
+import { safeLocalStorageSet, safeLocalStorageGet } from './safeStorage';
 
 export interface OpStatusOverride {
   op: string;
@@ -25,7 +26,7 @@ function getCleanOpKey(op: string): string {
 export function getAllStatusOverrides(): Record<string, OpStatusOverride> {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = localStorage.getItem(STATUS_OVERRIDES_KEY);
+    const raw = safeLocalStorageGet(STATUS_OVERRIDES_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     const now = Date.now();
@@ -69,7 +70,7 @@ export function saveOpStatusOverride(
       timestamp: Date.now()
     };
 
-    localStorage.setItem(STATUS_OVERRIDES_KEY, JSON.stringify(current));
+    safeLocalStorageSet(STATUS_OVERRIDES_KEY, JSON.stringify(current));
   } catch (e) {
     console.warn('Error guardando status override para OP:', op, e);
   }
@@ -97,7 +98,7 @@ export function clearOpStatusOverride(op: string): void {
     const current = getAllStatusOverrides();
     if (current[key]) {
       delete current[key];
-      localStorage.setItem(STATUS_OVERRIDES_KEY, JSON.stringify(current));
+      safeLocalStorageSet(STATUS_OVERRIDES_KEY, JSON.stringify(current));
     }
   } catch (e) {
     console.warn('Error eliminando status override:', e);

@@ -1,3 +1,5 @@
+import { safeLocalStorageSet, safeLocalStorageGet } from './safeStorage';
+
 export interface UsuarioSTF {
   id: string; // Documento / ID de usuario
   nombre: string; // Nombre Completo
@@ -461,7 +463,7 @@ export async function syncUsuariosFromSheets(): Promise<UsuarioSTF[]> {
 
         cachedUsuariosList = mergedUsers;
         if (typeof window !== 'undefined') {
-          localStorage.setItem('stf_cached_usuarios', JSON.stringify(mergedUsers));
+          safeLocalStorageSet('stf_cached_usuarios', JSON.stringify(mergedUsers));
         }
         notifySubscribers();
         console.log(`[authService] ✓ Sincronizados ${mergedUsers.length} usuarios en tiempo real desde Google Sheets (pestaña USUARIOS + maestros).`);

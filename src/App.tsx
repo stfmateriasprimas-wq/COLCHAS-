@@ -618,7 +618,9 @@ export function App() {
           if (!prevUser) return null;
           const fresh = usuariosData.find(u => u.id.toLowerCase() === prevUser.id.toLowerCase());
           if (fresh) {
-            localStorage.setItem('stf_colchas_user', JSON.stringify(fresh));
+            try {
+              localStorage.setItem('stf_colchas_user', JSON.stringify(fresh));
+            } catch (e) {}
             return fresh;
           }
           return prevUser;

@@ -20,6 +20,7 @@ import { db } from './firebaseConfig';
 import { ChatMessage, ChatOpCardData, SolicitudColcha } from '../types';
 import { UsuarioSTF } from './authService';
 import { notificationService } from './notificationService';
+import { safeLocalStorageSet, safeLocalStorageGet } from './safeStorage';
 
 const COLLECTION_NAME = 'stf_chat_messages';
 const LOCAL_STORAGE_KEY = 'stf_chat_cached_messages_v3';
@@ -325,7 +326,7 @@ class ChatService {
   public getCachedMessages(): ChatMessage[] {
     if (typeof localStorage === 'undefined') return [];
     try {
-      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      const raw = safeLocalStorageGet(LOCAL_STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
@@ -339,8 +340,8 @@ class ChatService {
     if (typeof localStorage === 'undefined') return;
     try {
       const clean = messages.filter((m) => m && m.id && !m.id.startsWith('seed_') && m.remitenteId !== 'bot');
-      const trimmed = clean.slice(-300);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(trimmed));
+      const trimmed = clean.slice(-150);
+      safeLocalStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(trimmed));
     } catch (e) {
       console.warn('[chatService] Error guardando mensajes en localStorage:', e);
     }

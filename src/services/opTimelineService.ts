@@ -19,6 +19,7 @@ import {
   calculateWorkingTimeBetween 
 } from './slaCalculator';
 import { formatOpCode, sendAppsScriptPost } from './googleSheetsService';
+import { safeLocalStorageSet, safeLocalStorageGet } from './safeStorage';
 
 export interface StageTimeRecord {
   stageId: SectorType;
@@ -106,7 +107,7 @@ class OpTimelineService {
   private loadFromCache(): void {
     if (typeof window === 'undefined') return;
     try {
-      const stored = localStorage.getItem(CACHE_STORAGE_KEY);
+      const stored = safeLocalStorageGet(CACHE_STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored) as Record<string, OpTimelineRecord>;
         Object.entries(parsed).forEach(([op, record]) => {
@@ -125,7 +126,7 @@ class OpTimelineService {
       this.timelineCache.forEach((rec, key) => {
         obj[key] = rec;
       });
-      localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(obj));
+      safeLocalStorageSet(CACHE_STORAGE_KEY, JSON.stringify(obj));
     } catch (e) {
       console.warn('Error al guardar caché de líneas de tiempo:', e);
     }

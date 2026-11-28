@@ -1,4 +1,5 @@
 import { SolicitudColcha, SectorType, DictamenType } from '../types';
+import { safeLocalStorageSet, safeLocalStorageGet } from './safeStorage';
 
 export interface DeletedOpRecord {
   id: string; // Unique deletion record ID
@@ -25,7 +26,7 @@ const listeners: Array<(deletedList: DeletedOpRecord[]) => void> = [];
 
 export function getDeletedOpsHistory(): DeletedOpRecord[] {
   if (typeof window !== 'undefined') {
-    const raw = localStorage.getItem(DELETED_OPS_KEY);
+    const raw = safeLocalStorageGet(DELETED_OPS_KEY);
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -42,7 +43,7 @@ export function getDeletedOpsHistory(): DeletedOpRecord[] {
 
 export function saveDeletedOpsHistory(records: DeletedOpRecord[]): void {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(DELETED_OPS_KEY, JSON.stringify(records));
+    safeLocalStorageSet(DELETED_OPS_KEY, JSON.stringify(records));
   }
   listeners.forEach(fn => fn(records));
 }

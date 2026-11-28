@@ -15,6 +15,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import { UsuarioSTF } from './authService';
+import { safeLocalStorageSet, safeLocalStorageGet } from './safeStorage';
 
 export type AuditActionType =
   | 'LOGIN'
@@ -117,7 +118,7 @@ class AuditService {
   private loadFromLocalStorage(): void {
     if (typeof window === 'undefined') return;
     try {
-      const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+      const cached = safeLocalStorageGet(LOCAL_STORAGE_KEY);
       if (cached) {
         this.localLogs = JSON.parse(cached);
       }
@@ -129,7 +130,7 @@ class AuditService {
   private saveToLocalStorage(logs: AuditLogEntry[]): void {
     if (typeof window === 'undefined') return;
     try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(logs.slice(0, 1000)));
+      safeLocalStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(logs.slice(0, 150)));
     } catch (e) {
       console.warn('Error al guardar caché local de auditoría:', e);
     }
