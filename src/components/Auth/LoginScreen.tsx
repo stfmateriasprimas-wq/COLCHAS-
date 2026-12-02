@@ -15,7 +15,8 @@ import {
   Clock,
   ShieldAlert,
   RefreshCw,
-  Headset
+  Headset,
+  BookOpen
 } from 'lucide-react';
 import {
   UsuarioSTF,
@@ -33,6 +34,7 @@ import {
   LockoutStatus
 } from '../../services/securityAuthService';
 import { RecuperarPasswordModal } from './RecuperarPasswordModal';
+import { ManualOperacionModal } from './ManualOperacionModal';
 import { auditService } from '../../services/auditService';
 import { STFLogo } from '../Common/STFLogo';
 import { stopIntroSoundImmediately, allowReplayIntroSound } from '../Common/SplashScreen';
@@ -61,6 +63,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onRepl
   // Estados del sistema de ciberseguridad (Bloqueo progresivo y Recuperación OTP)
   const [lockoutStatus, setLockoutStatus] = useState<LockoutStatus | null>(null);
   const [showRecoveryModal, setShowRecoveryModal] = useState(false);
+  const [showManualModal, setShowManualModal] = useState(false);
   const [resetSuccessMsg, setResetSuccessMsg] = useState('');
   const [isVerifyingPassword, setIsVerifyingPassword] = useState(false);
 
@@ -232,6 +235,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onRepl
 
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-center p-4 overflow-hidden bg-zinc-950 font-sans select-none">
+
+      {/* Botón Flotante Superior Izquierdo: Manual de Operación Interactivo (Antes de iniciar sesión) */}
+      <div className="absolute top-4 left-4 sm:top-5 sm:left-6 z-30">
+        <button
+          type="button"
+          onClick={() => setShowManualModal(true)}
+          className="group relative overflow-hidden px-3.5 py-2 rounded-xl bg-black/55 hover:bg-black/75 backdrop-blur-xl border border-amber-400/45 hover:border-amber-300 text-white font-black text-xs flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer shadow-[0_0_20px_rgba(245,158,11,0.22)] hover:shadow-[0_0_28px_rgba(245,158,11,0.45)] active:scale-95 whitespace-nowrap"
+          title="Abrir Manual de Operación Interactivo del Sistema COLCHAS STF"
+        >
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-amber-400/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+          <BookOpen className="w-4 h-4 text-amber-300 shrink-0" />
+          <span className="font-extrabold tracking-tight text-white">Manual de Operación</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_rgba(245,158,11,0.9)]" />
+        </button>
+      </div>
 
       {/* Botón Flotante Superior: Solicitud Soporte Oficial STF (Solo en pantallas de escritorio >= sm) */}
       <div className="hidden sm:block absolute top-5 right-6 z-30">
@@ -794,6 +812,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onRepl
             setTimeout(() => setResetSuccessMsg(''), 8000);
           }}
         />
+      )}
+
+      {/* MODAL: MANUAL DE OPERACIÓN INTERACTIVO (ACCESO PREVIO AL LOGIN) */}
+      {showManualModal && (
+        <ManualOperacionModal onClose={() => setShowManualModal(false)} />
       )}
 
     </div>
