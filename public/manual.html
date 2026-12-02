@@ -964,9 +964,170 @@
         </div>
       </section>
 
+      <!-- ================================================================ -->
+      <!-- CAPÍTULO 3: BANDEJA DE SOLICITUDES Y GESTIÓN POR ETAPAS          -->
+      <!-- ================================================================ -->
+      <section id="capitulo-3" class="page-break">
+        <div class="chapter-header">
+          <div class="chapter-kicker">Capítulo 03 · Operación y Flujo Textil</div>
+          <h1 class="chapter-title">Bandeja de Solicitudes y Gestión por Etapas</h1>
+          <p class="chapter-lead">
+            Seguimiento operativo detallado de cada Orden de Producción (OP) a través de las 6 fases del circuito textil,
+            con búsqueda en vivo, filtros por estación, auditoría de calidad en tarjeta y control de liberación.
+          </p>
+        </div>
+
+        <h2>3.1. Vista General y Controles de la Bandeja (Total en Proceso)</h2>
+        <p>
+          El módulo de <strong>Solicitudes</strong> centraliza todas las OPs activas e históricas en formato de tarjetas
+          operativas. En la parte superior dispone de una barra de búsqueda instantánea (por <em>OP, Referencia, Tela,
+          Color, Fecha o MT</em>), ordenamiento cronológico (<strong>Más Recientes</strong> / <strong>Más Antiguos</strong>)
+          y <strong>8 tarjetas de filtro rápido</strong> que muestran el conteo en vivo y las OPs que superan 3 días hábiles
+          (<code>&gt;3D</code>).
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/10_solicitudes_en_proceso.jpg" alt="Vista General de Bandeja de Solicitudes Total en Proceso" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 3.1</span>
+            <span>Bandeja de Solicitudes en filtro Total en Proceso: buscador global, orden cronológico, 8 filtros de etapa y anatomía de tarjeta de OP.</span>
+          </figcaption>
+        </figure>
+
+        <div class="spec-grid">
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">1</span> Anatomía de la Tarjeta de OP</div>
+            <p>
+              Cada tarjeta muestra el estado actual, fecha de registro, días hábiles transcurridos, código <strong>OP / REF</strong>,
+              tela, responsable, color, rollos procesados, miniatura fotográfica y enlace directo <em>Ver Ficha →</em>.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">2</span> Barra de Progreso y Acciones</div>
+            <p>
+              La línea inferior resalta la fase exacta en las 6 estaciones (<em>Pre-Sol. → Solicitado → Lavandería → Calidad →
+              Evaluado → Finalizado</em>), junto con la ubicación, último control y botones <strong>VER DETALLE</strong> e
+              <strong>IMPRIMIR</strong> (más <strong>ELIMINAR</strong> exclusivo del perfil <code>ediaz</code>).
+            </p>
+          </div>
+        </div>
+
+        <h2 class="page-break">3.2. Etapa 1 (Pre-Solicitud — Atelier ZF) y Etapa 2 (Solicitados)</h2>
+        <p>
+          Las colchas ingresan al flujo por dos puntos de origen según el perfil del operario que las registra:
+          <strong>Pre-Solicitud</strong> para muestras originadas en <em>Zona Franca / Atelier</em>, y
+          <strong>Solicitados</strong> para muestras originadas en <em>Calidad Planta Principal</em> en tránsito a Lavandería.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/11_solicitudes_pre_solicitud.png" alt="Etapa Pre-Solicitud Atelier ZF con carga directa de foto a Drive" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 3.2</span>
+            <span>Etapa PRE-SOLICITUD (Atelier ZF): insignia de alerta SLA y botón rápido "+ CARGAR FOTO (Automático a Drive)" cuando falta la evidencia inicial.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/12_solicitudes_solicitados.png" alt="Etapa Solicitados Por Despachar hacia Lavandería" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 3.3</span>
+            <span>Etapa SOLICITADOS (Tránsito / Despacho): muestra activa con fotografía inicial registrada lista para recepción en Lavandería Colfactory.</span>
+          </figcaption>
+        </figure>
+
+        <h2 class="page-break">3.3. Etapa 3: Lavandería (Colfactory ZF)</h2>
+        <p>
+          En la pestaña <strong>LAVANDERÍA</strong> se visualizan las colchas que se encuentran actualmente en proceso de
+          lavado industrial en <strong>Colfactory ZF</strong>. Desde el perfil de Lavandería o Administrador, esta estación
+          permite despachar la muestra lavada hacia <strong>Calidad</strong> o ejecutar una <strong>Devolución por Error</strong>
+          que retorna la OP a su etapa de origen con la novedad documentada.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/13_solicitudes_lavanderia.jpg" alt="Etapa Lavandería en Bandeja de Solicitudes" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 3.4</span>
+            <span>Etapa LAVANDERÍA: control de rollos en lavado, seguimiento de días hábiles y trazabilidad del último responsable (Colfactory).</span>
+          </figcaption>
+        </figure>
+
+        <h2 class="page-break">3.4. Etapa 4: Calidad (Auditoría Final STF)</h2>
+        <p>
+          Cuando la colcha retorna de Lavandería, ingresa a la estación <strong>CALIDAD (Laboratorio STF)</strong>. Para
+          agilizar la inspección, cada tarjeta habilita directamente el panel integrado <strong>CONTROL DE CALIDAD (STF) ·
+          AUDITORÍA FINAL</strong>.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/14_solicitudes_calidad.jpg" alt="Etapa Calidad con panel de Auditoría Final y selector de Veredicto" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 3.5</span>
+            <span>Etapa CALIDAD: panel integrado de Auditoría Final con selección de Veredicto (Aprobado, Aprobado en Gama o Rechazado), observación técnica y Foto 2.</span>
+          </figcaption>
+        </figure>
+
+        <ol class="steps-list">
+          <li class="step-item">
+            <span class="step-badge">1</span>
+            <div class="step-body">
+              <strong>Selección de Veredicto (Obligatorio):</strong> El inspector elige el dictamen oficial entre
+              <code>APROBADO</code>, <code>APROBADO EN GAMA</code> o <code>RECHAZADO</code>.
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-badge">2</span>
+            <div class="step-body">
+              <strong>Observación Final y Foto 2 (Post-Lavado):</strong> Registra el concepto técnico de calidad y carga
+              la segunda evidencia fotográfica mediante <strong>ACTUALIZAR FOTO</strong> (respaldada automáticamente en Google Drive).
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-badge">3</span>
+            <div class="step-body">
+              <strong>Envío a Evaluado y Enviado:</strong> Al pulsar <strong>ENVIAR A EVALUADO Y ENVIADO →</strong>, la OP
+              avanza a la etapa 5 (<em>Evaluado y Enviado</em>, visible únicamente para Calidad, Lavandería y Administrador)
+              para que Colfactory/Admin proceda con su cierre definitivo.
+            </div>
+          </li>
+        </ol>
+
+        <h2 class="page-break">3.5. Etapa 6: Finalizados (Muestras Liberadas)</h2>
+        <p>
+          Una vez liberada por Lavandería (Factory) o Administrador, la OP pasa a la pestaña <strong>FINALIZADOS</strong>.
+          En este estado el reloj de retraso SLA se detiene permanentemente y la tarjeta exhibe el veredicto definitivo y
+          las dos evidencias fotográficas (<em>1. Inicial</em> y <em>2. Calidad</em>).
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/15_solicitudes_finalizados.png" alt="Etapa Finalizados con muestras liberadas y doble evidencia fotográfica" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 3.6</span>
+            <span>Etapa FINALIZADOS: órdenes liberadas con sello de dictamen (Aprobado / Aprobado en Gama), doble galería fotográfica e impresión de etiqueta final.</span>
+          </figcaption>
+        </figure>
+
+        <div class="note-box">
+          <strong>Nota de Control y Trazabilidad:</strong> En cualquier pestaña de la Bandeja, la píldora flotante verde
+          en la esquina inferior derecha (<code>550 OPS</code>) permite desplazarse rápidamente al inicio o al final del
+          listado sin perder el filtro activo.
+        </div>
+      </section>
+
       <footer class="doc-footer">
         <span>STF GROUP S.A. · Manual Oficial del Sistema COLCHAS STF</span>
-        <span>Capítulos 01 – 02 · Acceso e Inicio</span>
+        <span>Capítulos 01 – 03 · Acceso, Inicio y Solicitudes</span>
       </footer>
 
     </div>
