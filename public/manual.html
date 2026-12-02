@@ -1199,9 +1199,80 @@
         </div>
       </section>
 
+      <!-- ================================================================ -->
+      <!-- CAPÍTULO 5: CENTRAL DE ALERTAS DE RETRASO (SLA > 3 DÍAS)         -->
+      <!-- ================================================================ -->
+      <section id="capitulo-5" class="page-break">
+        <div class="chapter-header">
+          <div class="chapter-kicker">Capítulo 05 · Gestión de Riesgos y Tiempos</div>
+          <h1 class="chapter-title">Central de Alertas de Retraso (SLA &gt; 3 Días)</h1>
+          <p class="chapter-lead">
+            Monitoreo automático de Órdenes de Producción activas que superan el acuerdo de nivel de servicio (SLA)
+            de 3 días hábiles, con filtros por estación, sincronización con Google Sheets y canales de escalamiento.
+          </p>
+        </div>
+
+        <h2>5.1. Regla Oficial de Cálculo SLA y Panel de Desviaciones</h2>
+        <p>
+          El motor SLA del sistema calcula el tiempo real transcurrido en planta respetando el horario laboral oficial de
+          <strong>STF Group S.A.</strong>: <strong>Lunes a Sábado de 6:00 a. m. a 6:00 p. m.</strong> (12 horas hábiles
+          por día, excluyendo domingos). Toda OP activa que supere <strong>3 días hábiles</strong> sin finalizar ingresa
+          automáticamente a la Central de Alertas.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/18_alertas_sla.png" alt="Central de Alertas de Retraso SLA mayor a 3 días" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 5.1</span>
+            <span>Central de Alertas de Retraso: contador global de desviaciones, filtros por área, buscador interno, detalle de días hábiles/exceso SLA y enlace directo a Google Sheets (ALERTAS).</span>
+          </figcaption>
+        </figure>
+
+        <div class="spec-grid">
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">1</span> Filtros por Área y Buscador</div>
+            <p>
+              Permite aislar retrasos en <em>Consolidado, Solicitados, Lavandería, Pre-Solicitud, Calidad o Evaluado</em>
+              y buscar instantáneamente por OP, referencia, tela o responsable.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">2</span> Métrica Exacta de Desviación</div>
+            <p>
+              Cada fila detalla la <strong>Fecha de Solicitud</strong>, <strong>Días y Horas Hábiles</strong> totales,
+              la etiqueta roja de <strong>Retraso SLA (+X días)</strong>, el responsable actual y el botón <strong>FICHA</strong>
+              para inspeccionar la OP al instante.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">3</span> Sincronización con Hoja ALERTAS</div>
+            <p>
+              Las desviaciones se sincronizan en vivo con la pestaña <code>ALERTAS</code> de Google Sheets, accesible
+              directamente desde el enlace inferior <em>Ver Hoja Google Sheets (ALERTAS) ↗</em>.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">4</span> Escalamiento Administrativo</div>
+            <p>
+              Desde perfiles de <strong>Administrador</strong>, este módulo habilita además el envío selectivo de alertas
+              por <strong>Correo Electrónico</strong> (vía Apps Script), notificaciones de emergencia por
+              <strong>WhatsApp (<code>wa.me</code>)</strong> y exportación a Excel.
+            </p>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>Cierre Automático de Alertas:</strong> En el momento en que una OP retrasada es liberada y pasa al
+          estado <code>FINALIZADO</code>, desaparece automáticamente de la Central de Alertas y se retira de la lista de
+          desviaciones activas.
+        </div>
+      </section>
+
       <footer class="doc-footer">
         <span>STF GROUP S.A. · Manual Oficial del Sistema COLCHAS STF</span>
-        <span>Capítulos 01 – 04 · Acceso, Inicio, Solicitudes y Base de Datos</span>
+        <span>Capítulos 01 – 05 · Acceso, Inicio, Solicitudes, Base de Datos y Alertas</span>
       </footer>
 
     </div>
