@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manual de Uso — Sistema COLCHAS STF</title>
+  <title>Manual Oficial de Usuario — COLCHAS STF | STF Group S.A.</title>
   <style>
     @page {
       size: letter;
-      margin: 14mm 14mm 16mm 14mm;
+      margin: 16mm 16mm 18mm 16mm;
     }
 
     * {
@@ -15,194 +15,337 @@
     }
 
     body {
-      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-      color: #18181b;
-      background: #ffffff;
-      line-height: 1.5;
-      font-size: 10.5pt;
       margin: 0;
       padding: 0;
+      background: #f1f5f9;
+      color: #18181b;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
-    .container {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 8px 4px 24px 4px;
-    }
-
-    /* Cover Header Banner */
-    .hero {
-      background: linear-gradient(135deg, #090d16 0%, #111827 60%, #064e3b 100%);
+    /* Sticky Web Toolbar (Hidden on Print) */
+    .web-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 11, 16, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       color: #ffffff;
-      border-radius: 16px;
-      padding: 26px 28px;
-      margin-bottom: 22px;
-      border: 1px solid #1f2937;
-    }
-
-    .hero-top {
+      padding: 12px 24px;
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .brand-pill {
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f4f4f5;
+    }
+
+    .toolbar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 9pt;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-tool:hover {
+      opacity: 0.9;
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #09090b;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* Editorial Document Sheet */
+    .document-sheet {
+      max-width: 860px;
+      margin: 28px auto 48px auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    /* Corporate Cover Section */
+    .cover {
+      background: linear-gradient(145deg, #090b10 0%, #121620 55%, #1c1917 100%);
+      color: #ffffff;
+      padding: 46px 48px 40px 48px;
+      position: relative;
+      border-bottom: 3px solid #d97706;
+    }
+
+    .cover-kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      color: #6ee7b7;
-      font-size: 8.5pt;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      padding: 4px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
     }
 
-    .doc-badge {
-      font-size: 8.5pt;
+    .cover-logo {
+      height: 36px;
+      width: auto;
+      display: block;
+      margin-bottom: 22px;
+      opacity: 0.96;
+    }
+
+    .cover h1 {
+      margin: 0 0 10px 0;
+      font-size: 25pt;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .cover h1 strong {
+      font-weight: 800;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 28px 0;
+      font-size: 11pt;
       color: #d4d4d8;
+      font-weight: 400;
+      max-width: 620px;
+    }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-label {
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #a1a1aa;
+      font-weight: 700;
+    }
+
+    .meta-value {
+      font-size: 9.2pt;
+      color: #f4f4f5;
       font-weight: 600;
     }
 
-    .hero h1 {
-      margin: 0 0 6px 0;
-      font-size: 21pt;
-      font-weight: 900;
-      letter-spacing: -0.3px;
-      color: #ffffff;
+    /* Main Content Padding */
+    .content {
+      padding: 40px 48px 48px 48px;
     }
 
-    .hero p {
-      margin: 0;
-      font-size: 10pt;
-      color: #d1d5db;
-    }
-
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 9pt;
-      color: #e5e7eb;
-    }
-
-    .hero-meta strong {
-      color: #34d399;
-    }
-
-    /* Section Headings */
-    h2 {
-      font-size: 13.5pt;
-      font-weight: 800;
-      color: #090d16;
-      border-bottom: 2px solid #10b981;
-      padding-bottom: 5px;
-      margin: 22px 0 12px 0;
+    /* Chapter Header */
+    .chapter-header {
+      margin-top: 6px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e4e4e7;
       page-break-after: avoid;
       break-after: avoid;
     }
 
-    h3 {
-      font-size: 11pt;
+    .chapter-kicker {
+      font-size: 8.5pt;
       font-weight: 800;
-      color: #111827;
-      margin: 14px 0 6px 0;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #b45309;
+      margin-bottom: 4px;
+    }
+
+    .chapter-title {
+      margin: 0;
+      font-size: 18pt;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #09090b;
+    }
+
+    .chapter-lead {
+      margin: 8px 0 0 0;
+      font-size: 10.5pt;
+      color: #52525b;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #09090b;
+      margin: 26px 0 10px 0;
+      letter-spacing: -0.01em;
       page-break-after: avoid;
       break-after: avoid;
     }
 
     p {
-      margin: 0 0 8px 0;
+      margin: 0 0 12px 0;
+      color: #27272a;
     }
 
-    ul, ol {
-      margin: 4px 0 10px 0;
-      padding-left: 20px;
-    }
-
-    li {
-      margin-bottom: 4px;
-    }
-
-    code {
-      font-family: Consolas, 'Courier New', monospace;
-      font-size: 9pt;
-      background: #f4f4f5;
-      color: #0f172a;
-      padding: 1px 5px;
-      border-radius: 4px;
-      border: 1px solid #e4e4e7;
-    }
-
-    /* Cards & Grids */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 10px 0 14px 0;
-    }
-
-    .card {
-      background: #fafafa;
+    /* Screenshot Figures */
+    .figure-card {
+      margin: 20px 0 24px 0;
       border: 1px solid #e4e4e7;
       border-radius: 12px;
-      padding: 12px 14px;
+      overflow: hidden;
+      background: #fafafa;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .card-title {
-      font-size: 9.5pt;
-      font-weight: 800;
-      color: #065f46;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 6px;
+    .figure-img-wrap {
+      background: #090b10;
+      padding: 0;
+      line-height: 0;
     }
 
-    /* Callout Box */
-    .callout {
-      background: #ecfdf5;
-      border-left: 4px solid #10b981;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin: 12px 0;
+    .figure-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .figure-caption {
+      padding: 11px 16px;
+      font-size: 9pt;
+      color: #52525b;
+      border-top: 1px solid #e4e4e7;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      background: #ffffff;
+    }
+
+    .figure-tag {
+      font-weight: 800;
+      color: #09090b;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 8.2pt;
+      white-space: nowrap;
+    }
+
+    /* Feature List Grid */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0 22px 0;
+    }
+
+    .spec-box {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid #e4e4e7;
+      background: #fafafa;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .callout-warn {
-      background: #fffbeb;
-      border-left: 4px solid #f59e0b;
-    }
-
-    .callout-title {
+    .spec-box-title {
+      font-size: 9pt;
       font-weight: 800;
-      font-size: 9.5pt;
-      color: #065f46;
-      margin-bottom: 4px;
+      color: #09090b;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
-    .callout-warn .callout-title {
-      color: #92400e;
+    .spec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #09090b;
+      color: #fcd34d;
+      font-size: 8.5pt;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
-    /* Tables */
+    .spec-box p {
+      margin: 0;
+      font-size: 9.5pt;
+      color: #3f3f46;
+      line-height: 1.55;
+    }
+
+    /* Clean Corporate Table */
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 10px 0 14px 0;
-      font-size: 9.2pt;
+      margin: 14px 0 22px 0;
+      font-size: 9.4pt;
     }
 
     thead {
@@ -215,87 +358,109 @@
     }
 
     th {
-      background: #0f172a;
+      background: #18181b;
       color: #ffffff;
       text-align: left;
-      padding: 8px 10px;
+      padding: 10px 12px;
+      font-size: 8.3pt;
       font-weight: 700;
-      font-size: 8.8pt;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.07em;
     }
 
     td {
-      padding: 7px 10px;
+      padding: 10px 12px;
       border-bottom: 1px solid #e4e4e7;
+      color: #27272a;
       vertical-align: top;
     }
 
     tbody tr:nth-child(even) {
-      background: #f8fafc;
+      background: #fafafa;
     }
 
-    /* Badges */
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 8pt;
-      font-weight: 800;
-      font-family: Consolas, monospace;
-      white-space: nowrap;
+    /* Ordered Steps */
+    .steps-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .b-emerald { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
-    .b-blue    { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-    .b-amber   { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .b-rose    { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
-    .b-purple  { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
-    .b-slate   { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
-
-    /* Diagram Container */
-    .diagram-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 14px 10px;
-      margin: 12px 0 14px 0;
-      text-align: center;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    .module-block {
-      border: 1px solid #e4e4e7;
-      border-radius: 12px;
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
       padding: 12px 15px;
-      margin-bottom: 11px;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
       background: #ffffff;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .module-block h3 {
-      margin-top: 0;
-      color: #0f172a;
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #18181b;
+      color: #ffffff;
+      font-size: 8.5pt;
+      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
     }
 
-    .step-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      background: #0f172a;
-      color: #34d399;
-      font-size: 9pt;
-      font-weight: 900;
-      font-family: Consolas, monospace;
-      flex-shrink: 0;
+    .step-body {
+      font-size: 9.6pt;
+      color: #27272a;
+    }
+
+    .step-body strong {
+      color: #09090b;
+    }
+
+    /* Callout Note */
+    .note-box {
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      margin: 18px 0;
+      font-size: 9.4pt;
+      color: #451a03;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .note-box strong {
+      color: #78350f;
+    }
+
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 8.8pt;
+      background: #f4f4f5;
+      color: #18181b;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #e4e4e7;
+    }
+
+    .doc-footer {
+      margin-top: 34px;
+      padding-top: 14px;
+      border-top: 1px solid #e4e4e7;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #71717a;
     }
 
     .page-break {
@@ -303,476 +468,232 @@
       break-before: page;
     }
 
-    .footer-note {
-      margin-top: 24px;
-      padding-top: 10px;
-      border-top: 1px solid #e4e4e7;
-      font-size: 8.5pt;
-      color: #71717a;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .web-toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(9, 13, 22, 0.94);
-      backdrop-filter: blur(8px);
-      color: #ffffff;
-      padding: 10px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .web-toolbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn-toolbar {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 9.2pt;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-      font-family: inherit;
-    }
-
-    .btn-pdf {
-      background: #10b981;
-      color: #052e16;
-    }
-
-    .btn-pdf:hover {
-      background: #34d399;
-    }
-
-    .btn-print {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-    }
-
-    .btn-print:hover {
-      background: #334155;
+    @media (max-width: 680px) {
+      .cover, .content { padding: 26px 22px; }
+      .cover-meta { grid-template-columns: 1fr 1fr; }
+      .spec-grid { grid-template-columns: 1fr; }
+      .document-sheet { margin: 0; border-radius: 0; border: none; }
     }
 
     @media print {
-      .web-toolbar {
-        display: none !important;
+      body { background: #ffffff; }
+      .web-toolbar { display: none !important; }
+      .document-sheet {
+        margin: 0;
+        max-width: none;
+        border-radius: 0;
+        box-shadow: none;
+        border: none;
       }
+      .cover { padding: 34px 36px 30px 36px; }
+      .content { padding: 28px 36px 24px 36px; }
     }
   </style>
 </head>
 <body>
+
+  <!-- BARRA SUPERIOR WEB -->
   <div class="web-toolbar">
-    <div style="font-weight:800; font-size:10pt; letter-spacing:0.3px;">
-      MANUAL DE USO · COLCHAS STF
+    <div class="toolbar-brand">
+      <span class="toolbar-dot"></span>
+      <span>Manual Oficial · COLCHAS STF</span>
     </div>
-    <div class="web-toolbar-actions">
-      <a class="btn-toolbar btn-pdf" href="/MANUAL_DE_USO_STF_COLCHAS.pdf" download="MANUAL_DE_USO_STF_COLCHAS.pdf">
-        ⬇ Descargar PDF
+    <div class="toolbar-actions">
+      <a class="btn-tool btn-primary" href="./MANUAL_DE_USO_STF_COLCHAS.pdf" download="MANUAL_DE_USO_STF_COLCHAS.pdf">
+        Descargar PDF
       </a>
-      <button type="button" class="btn-toolbar btn-print" onclick="window.print()">
-        🖨 Imprimir
+      <button type="button" class="btn-tool btn-secondary" onclick="window.print()">
+        Imprimir
       </button>
-      <a class="btn-toolbar btn-print" href="/">
-        ↗ Abrir Sistema
+      <a class="btn-tool btn-secondary" href="/">
+        Ir al Sistema
       </a>
     </div>
   </div>
-  <div class="container">
 
-    <!-- HERO BANNER -->
-    <div class="hero">
-      <div class="hero-top">
-        <span class="brand-pill">COL · STF GROUP S.A.</span>
-        <span class="doc-badge">Manual Operativo Oficial · Versión 2026</span>
-      </div>
-      <h1>Manual de Uso — Sistema COLCHAS STF</h1>
-      <p>Plataforma Corporativa de Control de Calidad, Trazabilidad Textil, Etiquetado QR e Indicadores SLA / OTIF</p>
-      <div class="hero-meta">
-        <span><strong>Acceso Web:</strong> https://colchas.vercel.app</span>
-        <span><strong>Etiqueta Térmica:</strong> 4" × 4" (100 × 100 mm)</span>
-        <span><strong>Horario SLA:</strong> Lunes a Sábado, 6:00 a. m. – 6:00 p. m.</span>
-      </div>
-    </div>
+  <main class="document-sheet">
 
-    <!-- 1. PROPÓSITO -->
-    <h2>1. ¿Qué es el Sistema COLCHAS STF?</h2>
-    <p>
-      <strong>COLCHAS STF</strong> es la plataforma operativa de <strong>STF Group S.A.</strong> diseñada para gestionar
-      de principio a fin el ciclo de vida de cada <strong>Orden de Producción (OP)</strong> de muestras y colchas textiles:
-      desde la solicitud en Planta o Zona Franca, el lavado industrial en <strong>Colfactory ZF</strong>, la evaluación en
-      <strong>Laboratorio de Calidad STF</strong>, hasta su liberación definitiva, impresión térmica con código QR y
-      control gerencial de tiempos.
-    </p>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title">Control Operativo y Evidencia</div>
-        <ul>
-          <li>Trazabilidad en vivo por etapa, fecha y responsable.</li>
-          <li>Fotografías verificables: Muestra Inicial, Post-Lavado Calidad y Prenda Terminada.</li>
-          <li>Etiquetas térmicas 4"×4" con QR público escaneable desde cualquier celular sin login.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <div class="card-title">Gestión Gerencial y Respaldo</div>
-        <ul>
-          <li>Cálculo automático de SLA (3 días hábiles) e indicador OTIF.</li>
-          <li>Alertas automáticas por Correo Electrónico y WhatsApp.</li>
-          <li>Chat corporativo integrado y respaldo simultáneo en Google Sheets, Drive y PostgreSQL.</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- 2. ACCESO Y ROLES -->
-    <h2>2. Acceso al Sistema, Perfiles y Permisos</h2>
-    <h3>2.1. Cómo Iniciar Sesión</h3>
-    <ol>
-      <li>Ingresa a <code>https://colchas.vercel.app</code> desde computador, tablet o teléfono móvil.</li>
-      <li>Selecciona o digita tu <strong>ID de usuario / documento</strong> en la pantalla de ingreso.</li>
-      <li>
-        <strong>Seguridad por perfil:</strong> Operarios, Lavandería y Clientes ingresan directamente con su ID para agilizar el trabajo en planta.
-        Los perfiles <strong>Administrador (<code>ediaz</code>)</strong> y <strong>Soporte Técnico (<code>1073524622</code>)</strong> requieren contraseña
-        (con opción de cambio y recuperación de clave).
-      </li>
-      <li>Para cambiar de usuario en cualquier momento, haz clic en la <strong>insignia con tu nombre</strong> debajo del logo STF en la cabecera.</li>
-    </ol>
-
-    <h3>2.2. Matriz de Perfiles y Permisos</h3>
-    <table>
-      <thead>
-        <tr>
-          <th style="width:20%;">Perfil / Rol</th>
-          <th style="width:14%;">Área</th>
-          <th style="width:16%;">Ejemplos ID</th>
-          <th style="width:50%;">Funciones y Alcance</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Operario Calidad (Planta)</strong></td>
-          <td><code>CALIDAD</code></td>
-          <td><code>1111</code> y operarios</td>
-          <td>Crea solicitudes (inician en <span class="badge b-blue">SOLICITADO</span>), evalúa en Calidad, emite dictamen, sube fotos, imprime etiquetas QR y usa el Chat.</td>
-        </tr>
-        <tr>
-          <td><strong>Operario Calidad ZF (Atelier)</strong></td>
-          <td><code>CALIDAD ZF</code></td>
-          <td><code>2222</code> y operarios ZF</td>
-          <td>Crea solicitudes desde Zona Franca (inician en <span class="badge b-purple">PRE-SOLICITUD</span>), adjunta foto inicial, consulta trazabilidad, imprime etiquetas y usa el Chat.</td>
-        </tr>
-        <tr>
-          <td><strong>Lavandería (Colfactory)</strong></td>
-          <td><code>LAVANDERÍA</code></td>
-          <td><code>3333</code>, <code>8888</code>, Colfactory</td>
-          <td>Recibe OPs en <span class="badge b-blue">LAVANDERÍA</span>, transfiere a Calidad, <strong>devuelve OPs con error</strong> al origen, ve Evaluado y <strong>finaliza OPs</strong>.</td>
-        </tr>
-        <tr>
-          <td><strong>Clientes / Colecciones</strong></td>
-          <td><code>COLECCIONES</code></td>
-          <td><code>4444</code> (ELA), <code>9999</code>/<code>5555</code> (SF), <code>7777</code> (OUTLET)</td>
-          <td>Consulta estado de OPs, base de datos, línea de tiempo, cumplimiento, estadísticas y Chat. <em>No ve el apartado interno Evaluado ni finaliza OPs.</em></td>
-        </tr>
-        <tr>
-          <td><strong>Administrador</strong></td>
-          <td><code>CALIDAD</code></td>
-          <td><code>ediaz</code> (Edwin), <code>4321</code> (Libia Lab.)</td>
-          <td>Control operativo total: todas las etapas, finalizar y editar OPs finalizadas, alertas masivas, parámetros KPI y <strong>Reporte Gerencial KPI (PDF/Excel)</strong>. <strong>Solo <code>ediaz</code> elimina OPs.</strong></td>
-        </tr>
-        <tr>
-          <td><strong>Soporte Técnico</strong></td>
-          <td><code>CALIDAD / TI</code></td>
-          <td><code>1073524622</code></td>
-          <td>Acceso operativo completo más módulos exclusivos de <strong>Auditoría Forense</strong> y <strong>Respaldo SQL (PostgreSQL)</strong>.</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="callout callout-warn">
-      <div class="callout-title">Reglas Estrictas de Control Operativo</div>
-      <ul>
-        <li><strong>Finalizar una OP (<code>FINALIZADO</code>):</strong> Autorizado únicamente para personal de <strong>Lavandería / Colfactory</strong> y <strong>Administradores</strong>.</li>
-        <li><strong>Eliminar una OP:</strong> Botón exclusivo del perfil <strong>Edwin Díaz (<code>ediaz</code>)</strong>. Cada eliminación queda archivada en el historial de OPs eliminadas.</li>
-      </ul>
-    </div>
-
-    <!-- 3. FLUJO DE 6 ETAPAS -->
-    <h2 class="page-break">3. Flujo Operativo de una OP (Las 6 Etapas Oficiales)</h2>
-    <p>
-      Cada colcha recorre un circuito estandarizado de <strong>6 etapas</strong>. El sistema registra fecha, hora y usuario en cada transición.
-    </p>
-
-    <div class="diagram-box">
-      <svg viewBox="0 0 780 185" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
-          </marker>
-          <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
-          </marker>
-        </defs>
-
-        <!-- Stage 1: PRE-SOLICITUD -->
-        <rect x="10" y="16" width="128" height="52" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.8"/>
-        <text x="74" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="#581c87">1. PRE-SOLICITUD</text>
-        <text x="74" y="53" text-anchor="middle" font-size="8" fill="#6b21a8">Calidad ZF / Atelier</text>
-
-        <!-- Stage 2: SOLICITADO -->
-        <rect x="10" y="92" width="128" height="52" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
-        <text x="74" y="113" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e3a8a">2. SOLICITADO</text>
-        <text x="74" y="129" text-anchor="middle" font-size="8" fill="#1d4ed8">Planta / Tránsito</text>
-
-        <!-- Arrows to Stage 3 -->
-        <path d="M 138 42 L 176 72" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-        <path d="M 138 118 L 176 88" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-
-        <!-- Stage 3: LAVANDERÍA -->
-        <rect x="180" y="54" width="126" height="54" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
-        <text x="243" y="76" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0c4a6e">3. LAVANDERÍA</text>
-        <text x="243" y="92" text-anchor="middle" font-size="8" fill="#0369a1">Colfactory ZF</text>
-
-        <!-- Return arrow (Error) -->
-        <path d="M 243 108 L 243 162 L 74 162 L 74 148" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4,3" fill="none" marker-end="url(#arrowRed)"/>
-        <text x="160" y="176" text-anchor="middle" font-size="8" font-weight="700" fill="#be123c">Devolución por error / novedad al origen</text>
-
-        <!-- Arrow 3 -> 4 -->
-        <path d="M 306 81 L 340 81" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-
-        <!-- Stage 4: CALIDAD -->
-        <rect x="344" y="54" width="126" height="54" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
-        <text x="407" y="76" text-anchor="middle" font-size="9.5" font-weight="800" fill="#78350f">4. CALIDAD</text>
-        <text x="407" y="92" text-anchor="middle" font-size="8" fill="#92400e">Dictamen + Foto 2</text>
-
-        <!-- Arrow 4 -> 5 -->
-        <path d="M 470 81 L 504 81" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-
-        <!-- Stage 5: EVALUADO -->
-        <rect x="508" y="54" width="118" height="54" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
-        <text x="567" y="76" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4c1d95">5. EVALUADO</text>
-        <text x="567" y="92" text-anchor="middle" font-size="8" fill="#5b21b6">Enviado a Colfactory</text>
-
-        <!-- Arrow 5 -> 6 -->
-        <path d="M 626 81 L 656 81" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-
-        <!-- Stage 6: FINALIZADO -->
-        <rect x="660" y="54" width="112" height="54" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
-        <text x="716" y="76" text-anchor="middle" font-size="9.5" font-weight="900" fill="#064e3b">6. FINALIZADO</text>
-        <text x="716" y="92" text-anchor="middle" font-size="8" fill="#047857">Muestra Liberada</text>
-      </svg>
-    </div>
-
-    <ol>
-      <li><strong>PRE-SOLICITUD (Calidad ZF / Atelier):</strong> Creada por usuarios de Zona Franca al preparar y cortar la muestra inicial.</li>
-      <li><strong>SOLICITADO (Tránsito / Despacho):</strong> Creada por Calidad Planta Principal cuando la colcha sale hacia Lavandería.</li>
-      <li><strong>LAVANDERÍA (Colfactory ZF):</strong> Proceso de lavado industrial. Desde aquí se avanza a <code>CALIDAD</code> o se puede ejecutar una <strong>Devolución por Error</strong> que regresa la OP a su área de origen con el motivo registrado.</li>
-      <li><strong>CALIDAD (Laboratorio STF):</strong> Evaluación técnica post-lavado. Se selecciona el dictamen (<span class="badge b-emerald">APROBADO</span>, <span class="badge b-blue">APROBADO EN GAMA</span> o <span class="badge b-rose">RECHAZADO</span>), se adjunta la <strong>Foto 2 (Post-Lavado)</strong> y se registra la observación final de calidad.</li>
-      <li><strong>EVALUADO (Evaluado y Enviado):</strong> La OP ya tiene dictamen y retorna a Colfactory para cierre. <em>Visible solo para Calidad, Lavandería y Administrador.</em></li>
-      <li><strong>FINALIZADO (Liberado):</strong> Cierre definitivo del ciclo. Se detiene el reloj SLA y permite adjuntar evidencias de <strong>Prenda Terminada</strong> si aplica.</li>
-    </ol>
-
-    <!-- 4. MÓDULOS -->
-    <h2>4. Guía Paso a Paso por Módulo</h2>
-
-    <div class="module-block">
-      <h3><span class="step-num">1</span> Barra Superior (Header) y Menú Lateral (Sidebar)</h3>
-      <ul>
-        <li><strong>Botón circular <code>COL</code>:</strong> En computador contrae o expande el menú lateral. En celular usa el botón de menú (☰).</li>
-        <li><strong>Botón <code>CHAT</code>:</strong> Abre el chat corporativo en vivo con contador rojo de mensajes sin leer.</li>
-        <li><strong>Botón <code>REPORTE KPI</code> (Solo Admin) y <code>AUDITORÍA</code> (Solo Soporte):</strong> Accesos directos según rol.</li>
-        <li><strong>Controles derechos:</strong> Escáner QR con cámara, botón de <strong>Sincronización manual</strong> con Google Sheets, selector de modo <strong>Claro / Oscuro</strong> y cerrar sesión.</li>
-      </ul>
-    </div>
-
-    <div class="module-block">
-      <h3><span class="step-num">2</span> Inicio (Dashboard Principal)</h3>
-      <p>
-        Presenta el resumen instantáneo de planta: Total Histórico, Total En Proceso y tarjetas por cada una de las 6 etapas.
-        Hacer clic sobre cualquier tarjeta abre el listado filtrado de OPs en esa área para inspeccionarlas o transferirlas directamente.
-        En la parte superior muestra el <strong>Banner de Alertas SLA</strong> cuando existen órdenes vencidas.
+    <!-- PORTADA CORPORATIVA -->
+    <header class="cover">
+      <div class="cover-kicker">Documentación Corporativa Oficial</div>
+      <img src="./logo-stf-white.svg" alt="STF Group S.A." class="cover-logo" onerror="this.style.display='none'" />
+      <h1>Manual de Usuario<br /><strong>Sistema COLCHAS STF</strong></h1>
+      <p class="cover-subtitle">
+        Guía operativa e ilustrada para el control de calidad textil, trazabilidad de órdenes de producción (OP),
+        etiquetado térmico con código QR y seguimiento de indicadores SLA / OTIF.
       </p>
-    </div>
-
-    <div class="module-block">
-      <h3><span class="step-num">3</span> Solicitudes (Nueva Solicitud y Bandeja Operativa)</h3>
-      <p><strong>Para crear una Nueva Solicitud:</strong></p>
-      <ol>
-        <li>Haz clic en <strong>Nueva Solicitud</strong> y usa la <strong>Búsqueda Inteligente</strong> conectada a <em>Monitoreo</em>: al seleccionar una OP o tela se autocompletan Tela, Código MT, Color, OP y Referencia (también admite ingreso manual).</li>
-        <li>Ingresa <strong>Rollos</strong>, <strong>Lote</strong>, <strong>Observaciones</strong> y, si aplica, los <strong>Parámetros Técnicos Textiles</strong> (medida inicial cm, encogimiento trama y urdimbre).</li>
-        <li>Adjunta la <strong>Foto 1 (Muestra Inicial)</strong> desde cámara o archivo (se comprime automáticamente).</li>
-        <li>Guarda la solicitud: se ubica en <code>PRE-SOLICITUD</code> (ZF) o <code>SOLICITADO</code> (Planta) y abre el modal de impresión de etiqueta.</li>
-      </ol>
-      <p><strong>Acciones en cada tarjeta de la Bandeja:</strong> <em>Ver Detalle OP</em>, <em>Transferir etapa</em>, <em>Subir Fotos Faltantes</em>, <em>Imprimir Etiqueta</em>, <em>Editar OP Finalizada</em> (Admin) y <em>Eliminar</em> (exclusivo <code>ediaz</code>).</p>
-    </div>
-
-    <div class="module-block">
-      <h3><span class="step-num">4</span> Etiquetas Térmicas (4"×4") y Trazabilidad QR Móvil</h3>
-      <ul>
-        <li><strong>Centro de Impresión (100×100 mm):</strong> Calibrado para impresoras térmicas <strong>Zebra / Sato</strong>. Contiene encabezado <code>COLCHAS STF</code>, OP/Referencia, Tela, Color, Rollos, Metraje, Lote, Dictamen, Observación Final de Calidad y Código QR con logo STF.</li>
-        <li><strong>Impresión Directa y PDF:</strong> El botón <code>IMPRIMIR ETIQUETA AHORA</code> lanza el diálogo nativo sin pantallas negras ni popups bloqueados; <code>Descargar PDF 4x4"</code> genera el archivo de respaldo exacto.</li>
-        <li><strong>Escaneo Público desde Celular:</strong> Cualquier persona escanea el QR con la cámara normal de su teléfono <strong>sin iniciar sesión</strong> y visualiza en tiempo real la ficha exacta de esa OP con sus fotografías.</li>
-      </ul>
-    </div>
-
-    <div class="module-block">
-      <h3><span class="step-num">5</span> Base de Datos Maestra</h3>
-      <p>
-        Tabla histórica completa sincronizada con Google Sheets. Permite búsqueda global (OP, referencia, tela, color, inspector o lote),
-        filtros por estado y dictamen, acciones rápidas (ver detalle, imprimir, finalizar), exportación a Excel y consulta de la sección de <strong>OPs Eliminadas</strong>.
-      </p>
-    </div>
-
-    <div class="module-block">
-      <h3><span class="step-num">6</span> Alertas SLA y Escalamiento</h3>
-      <div class="callout" style="margin:6px 0 8px 0;">
-        <div class="callout-title">Regla Oficial de Cálculo SLA — STF Group</div>
-        Horario laboral: <strong>Lunes a Sábado de 6:00 a. m. a 6:00 p. m.</strong> (12 h hábiles/día; domingos excluidos).
-        Límite estándar: <strong>3 días hábiles</strong>. Solo aplica a OPs activas; al pasar a <code>FINALIZADO</code> la alerta desaparece.
+      <div class="cover-meta">
+        <div class="meta-item">
+          <span class="meta-label">Organización</span>
+          <span class="meta-value">STF Group S.A.</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Versión Sistema</span>
+          <span class="meta-value">STF v2.7</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Plataforma</span>
+          <span class="meta-value">colchas.vercel.app</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Clasificación</span>
+          <span class="meta-value">Uso Interno Operativo</span>
+        </div>
       </div>
-      <ul>
-        <li>Filtra retrasos por área y selecciona OPs específicas mediante casillas.</li>
-        <li><strong>Correo Electrónico Automatizado:</strong> Selecciona destinatarios del directorio y envía el reporte formateado vía Google Apps Script.</li>
-        <li><strong>WhatsApp de Emergencia:</strong> Envía mensajes estructurados directos (<code>wa.me</code>) con el detalle de las OPs retrasadas.</li>
-        <li><strong>Sincronizar con Google Sheets:</strong> Actualiza en vivo la hoja <code>ALERTAS</code> y permite exportar a Excel.</li>
-      </ul>
+    </header>
+
+    <div class="content">
+
+      <!-- ================================================================ -->
+      <!-- CAPÍTULO 1: ACCESO AL SISTEMA (LOGIN Y RECUPERACIÓN DE CLAVE)    -->
+      <!-- ================================================================ -->
+      <section id="capitulo-1">
+        <div class="chapter-header">
+          <div class="chapter-kicker">Capítulo 01 · Autenticación y Seguridad</div>
+          <h1 class="chapter-title">Acceso al Sistema (Login y Recuperación de Clave)</h1>
+          <p class="chapter-lead">
+            Ingreso seguro a la plataforma mediante identificación corporativa, control de perfiles diferenciados y
+            recuperación de credenciales protegida por código OTP.
+          </p>
+        </div>
+
+        <h2>1.1. Pantalla de Inicio de Sesión (Terminal de Acceso Seguro)</h2>
+        <p>
+          Al ingresar a <code>https://colchas.vercel.app</code> desde computador, tablet o teléfono móvil, el sistema
+          presenta la <strong>Terminal de Acceso Seguro</strong> de STF Group S.A., diseñada bajo comunicación cifrada
+          <strong>TLS</strong> y sincronizada en tiempo real con el directorio oficial de usuarios corporativos.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/01_login_principal.jpg" alt="Pantalla principal de inicio de sesión COLCHAS STF" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 1.1</span>
+            <span>Pantalla principal de inicio de sesión (Login) con acceso por documento/ID, enlace de recuperación y botón de Solicitud Soporte.</span>
+          </figcaption>
+        </figure>
+
+        <div class="spec-grid">
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">1</span> Identificación de Usuario</div>
+            <p>
+              En el campo <strong>ID o Documento de Usuario</strong> se puede ingresar el código asignado (ej. <code>1111</code>,
+              <code>2222</code>, <code>3333</code>, <code>ediaz</code>), número de cédula, nombre o correo corporativo autorizado.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">2</span> Botón Ingresar al Sistema</div>
+            <p>
+              Valida automáticamente el perfil contra la base de usuarios de STF Group y registra el ingreso en la bitácora
+              de auditoría del sistema.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">3</span> Recuperación de Contraseña</div>
+            <p>
+              El enlace <em>¿Olvidaste o perdiste tu contraseña?</em> abre el asistente de verificación por código de
+              seguridad (OTP) enviado al correo corporativo.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">4</span> Botón Solicitud Soporte</div>
+            <p>
+              Ubicado en la esquina superior derecha, conecta directamente con el formulario oficial de mesa de ayuda de
+              la <strong>Oficina de Aplicativos STF</strong>.
+            </p>
+          </div>
+        </div>
+
+        <h2>1.2. Modalidades de Autenticación según Perfil</h2>
+        <p>
+          Para equilibrar la agilidad operativa en planta con la protección de funciones administrativas y forenses, el
+          sistema aplica dos niveles de validación al presionar <strong>INGRESAR AL SISTEMA</strong>:
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:26%;">Modalidad</th>
+              <th style="width:28%;">Perfiles Aplicables</th>
+              <th style="width:46%;">Comportamiento y Reglas de Seguridad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Acceso Ágil de Planta</strong></td>
+              <td>Operarios Calidad, Calidad ZF (Atelier), Lavandería (Colfactory) y Clientes</td>
+              <td>
+                Ingreso directo al digitar el ID o documento autorizado, sin requerir contraseña. El sistema registra
+                automáticamente usuario, fecha, hora y dispositivo en Auditoría.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Acceso Protegido (Tarjeta 3D)</strong></td>
+              <td>Administrador (<code>ediaz</code>) y Soporte Técnico (<code>1073524622</code>)</td>
+              <td>
+                La tarjeta gira en 3D (180°) solicitando contraseña obligatoria. Cuenta con <strong>bloqueo temporal progresivo</strong>
+                ante intentos fallidos (Nivel 1: 5 min · Nivel 2: 15 min) con temporizador en vivo y alerta a seguridad.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 class="page-break">1.3. Recuperación de Contraseña (Verificación OTP)</h2>
+        <p>
+          Los perfiles protegidos por contraseña pueden restablecer su clave y desbloquear su cuenta de forma autónoma
+          haciendo clic en <strong>¿Olvidaste o perdiste tu contraseña?</strong> desde la pantalla de inicio de sesión.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/02_recuperar_clave.jpg" alt="Ventana de Recuperar Clave mediante código OTP" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 1.2</span>
+            <span>Modal de Recuperación de Acceso (Paso 1) para solicitar el envío del código de seguridad de 6 dígitos al correo corporativo.</span>
+          </figcaption>
+        </figure>
+
+        <ol class="steps-list">
+          <li class="step-item">
+            <span class="step-badge">1</span>
+            <div class="step-body">
+              <strong>Solicitud del código:</strong> Ingresa tu <strong>ID o Documento de Usuario</strong> (ej. <code>ediaz</code> o
+              <code>1073524622</code>) y haz clic en <strong>ENVIAR CÓDIGO DE RECUPERACIÓN</strong>. El sistema remite un
+              código numérico único de <strong>6 dígitos</strong> al correo corporativo asociado (mostrado de forma enmascarada por privacidad).
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-badge">2</span>
+            <div class="step-body">
+              <strong>Validación OTP y nueva clave:</strong> Digita el código de 6 dígitos (vigente por <strong>15 minutos</strong>;
+              permite reenvío cada 60 segundos), define tu nueva contraseña (mínimo 6 caracteres) y confírmala.
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-badge">3</span>
+            <div class="step-body">
+              <strong>Desbloqueo y acceso inmediato:</strong> Al confirmar, la nueva contraseña queda activa, se levanta
+              cualquier bloqueo temporal previo y el sistema redirige automáticamente a la pantalla de inicio de sesión.
+            </div>
+          </li>
+        </ol>
+
+        <div class="note-box">
+          <strong>Nota de Seguridad:</strong> Si un documento no figura en el directorio corporativo o requiere alta de
+          nuevo usuario, utiliza el botón amarillo <strong>Solicitud Soporte</strong> en la esquina superior derecha del Login
+          para gestionar la habilitación con el área de TI.
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <span>STF GROUP S.A. · Manual Oficial del Sistema COLCHAS STF</span>
+        <span>Capítulo 01 · Acceso al Sistema</span>
+      </footer>
+
     </div>
+  </main>
 
-    <div class="module-block">
-      <h3><span class="step-num">7</span> Línea de Tiempo (Timeline)</h3>
-      <p>
-        Muestra la cronología exacta de cada OP con filtros (<code>Todas</code>, <code>Con Retraso</code>, <code>En Proceso</code>, <code>Finalizadas</code>),
-        fechas en formato colombiano, tiempo real acumulado por estación de trabajo y visor con zoom de las fotografías de evidencia.
-      </p>
-    </div>
-
-    <div class="module-block">
-      <h3><span class="step-num">8</span> Estadísticas y Reporte de Comité</h3>
-      <ul>
-        <li><strong>4 Sub-vistas:</strong> <em>Aprobación</em> (tasa mensual, metraje liberado vs. rechazado y causas), <em>Procesado por Día</em>, <em>Productividad</em> y <em>Rendimiento</em> (eficiencia SLA y horas productivas/transporte/muertas).</li>
-        <li><strong>Parámetros Administrativos:</strong> El Administrador puede ajustar metas de aprobación, productividad y eficiencia.</li>
-        <li><strong>Reporte de Comité (PDF / Excel):</strong> Documento ejecutivo con membrete STF, KPIs y tablas por ubicación listo para la reunión semanal.</li>
-      </ul>
-    </div>
-
-    <div class="module-block">
-      <h3><span class="step-num">9</span> Cumplimiento (SLA y OTIF)</h3>
-      <p>
-        Tablero gerencial filtrable por <strong>7 días, 15 días, 30 días o Histórico Completo</strong>: muestra <strong>% Cumplimiento SLA Global y Activo</strong>,
-        <strong>Lead Time promedio</strong>, <strong>% Aprobación vs. Rechazo</strong>, indicador integral <strong>OTIF</strong> (Calidad Aprobada + A Tiempo),
-        tasa de evacuación y cobertura por cada una de las 6 fases (OPs y metros estimados).
-      </p>
-    </div>
-
-    <div class="module-block">
-      <h3><span class="step-num">10</span> Chat Corporativo en Tiempo Real</h3>
-      <p>
-        Mensajería interna estilo WhatsApp con canal <strong>General STF</strong> y chats privados 1 a 1. Permite adjuntar
-        <strong>tarjetas interactivas de OPs</strong> (para abrir el detalle o imprimir desde el chat), notas de voz, imágenes, documentos,
-        reacciones con emojis y notificaciones sonoras.
-      </p>
-    </div>
-
-    <div class="module-block">
-      <h3><span class="step-num">11</span> Módulos Exclusivos de Soporte Técnico (<code>1073524622</code>)</h3>
-      <ul>
-        <li><strong>Auditoría Forense:</strong> Bitácora en vivo de inicios de sesión, creaciones, transferencias, cargas de fotos, ediciones y eliminaciones, filtrable por rango de tiempo, usuario y acción.</li>
-        <li><strong>Respaldo SQL (PostgreSQL / Supabase):</strong> Monitoreo de latencia/salud de la base de datos relacional y sincronización masiva de respaldo.</li>
-      </ul>
-    </div>
-
-    <!-- 5. ARQUITECTURA DE DATOS -->
-    <h2>5. Sincronización y Respaldo de la Información</h2>
-    <div class="diagram-box">
-      <svg viewBox="0 0 760 120" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
-        <defs>
-          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
-          </marker>
-        </defs>
-        <rect x="14" y="30" width="170" height="58" rx="10" fill="#0f172a" />
-        <text x="99" y="54" text-anchor="middle" font-size="10" font-weight="800" fill="#34d399">APP WEB COLCHAS STF</text>
-        <text x="99" y="70" text-anchor="middle" font-size="8" fill="#e2e8f0">PC · Tablet · Móvil</text>
-
-        <path d="M 184 50 L 236 50" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr2)" marker-start="url(#arr2)"/>
-        <path d="M 184 74 L 236 92" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arr2)" marker-start="url(#arr2)"/>
-
-        <rect x="242" y="14" width="175" height="50" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
-        <text x="329" y="35" text-anchor="middle" font-size="9.5" font-weight="800" fill="#065f46">Google Apps Script</text>
-        <text x="329" y="50" text-anchor="middle" font-size="8" fill="#047857">API Puente Corporativo</text>
-
-        <rect x="242" y="74" width="175" height="38" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
-        <text x="329" y="97" text-anchor="middle" font-size="9" font-weight="800" fill="#312e81">Supabase / PostgreSQL (SQL)</text>
-
-        <path d="M 417 30 L 474 26" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arr2)" marker-start="url(#arr2)"/>
-        <path d="M 417 48 L 474 68" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arr2)"/>
-
-        <rect x="480" y="6" width="265" height="42" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
-        <text x="612" y="24" text-anchor="middle" font-size="9.5" font-weight="800" fill="#14532d">Google Sheets Maestro</text>
-        <text x="612" y="38" text-anchor="middle" font-size="8" fill="#166534">Base de Datos · Monitoreo · Usuarios · Alertas</text>
-
-        <rect x="480" y="56" width="265" height="42" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-        <text x="612" y="74" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e3a8a">Google Drive Corporativo</text>
-        <text x="612" y="88" text-anchor="middle" font-size="8" fill="#1d4ed8">Respaldo de Fotografías de Evidencia</text>
-      </svg>
-    </div>
-
-    <!-- 6. FAQ -->
-    <h2>6. Guía Rápida de Solución de Dudas Frecuentes</h2>
-    <table>
-      <thead>
-        <tr>
-          <th style="width:36%;">Situación</th>
-          <th style="width:64%;">Solución Recomendada</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>No aparece el botón "Finalizar"</strong></td>
-          <td>Verifica el perfil activo: solo <strong>Lavandería (Colfactory)</strong> y <strong>Administradores</strong> tienen permiso para pasar una OP a <code>FINALIZADO</code>.</td>
-        </tr>
-        <tr>
-          <td><strong>No aparece el botón "Eliminar"</strong></td>
-          <td>La eliminación de OPs es exclusiva del perfil <strong>Edwin Díaz (<code>ediaz</code>)</strong> por política de control.</td>
-        </tr>
-        <tr>
-          <td><strong>La OP nueva nació en otra pestaña</strong></td>
-          <td>Perfiles de <strong>Zona Franca (<code>2222</code> / ZF)</strong> crean en <code>PRE-SOLICITUD</code>; perfiles de <strong>Calidad Planta (<code>1111</code>)</strong> crean en <code>SOLICITADO</code>.</td>
-        </tr>
-        <tr>
-          <td><strong>¿Cómo se cuentan los días de retraso?</strong></td>
-          <td>De <strong>Lunes a Sábado (6:00 a. m. – 6:00 p. m.)</strong> excluyendo domingos. Al pasar la OP a <code>FINALIZADO</code> el contador de retraso se detiene.</td>
-        </tr>
-        <tr>
-          <td><strong>La etiqueta no sale en 4"×4" al imprimir</strong></td>
-          <td>En el diálogo de impresión elige la impresora térmica (Zebra/Sato), papel <strong>100×100 mm (4"×4")</strong> y márgenes en <strong>Ninguno</strong>, o usa <strong>Descargar PDF 4x4"</strong>.</td>
-        </tr>
-        <tr>
-          <td><strong>Necesito actualizar datos desde Sheets</strong></td>
-          <td>Haz clic en el botón de <strong>Sincronizar</strong> en la esquina superior derecha de la plataforma.</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="footer-note">
-      <span>STF GROUP S.A. · Sistema de Control de Calidad COLCHAS STF</span>
-      <span>Documento Operativo de Uso · https://colchas.vercel.app</span>
-    </div>
-
-  </div>
 </body>
 </html>
