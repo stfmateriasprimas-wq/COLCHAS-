@@ -16,11 +16,20 @@ import {
   CheckCircle2,
   Lock,
   Trash2,
-  ExternalLink
+  ExternalLink,
+  KeyRound,
+  Home,
+  Database,
+  AlertTriangle,
+  Clock,
+  BarChart3,
+  Target,
+  RefreshCw
 } from 'lucide-react';
 import { UsuarioSTF, isAdminUser, isSoporteUser, isLavanderiaUser } from '../../services/authService';
 import { SolicitudColcha, KpiMetrics } from '../../types';
-import { CHAPTERS, ROLE_GUIDES, ManualFigure } from '../Auth/ManualOperacionModal';
+import { ROLE_GUIDES } from '../Auth/ManualOperacionModal';
+import { MANUAL_CHAPTERS_FULL, ManualSubFigure } from '../../data/manualCapitulosData';
 
 interface ManualUsoViewProps {
   currentUser: UsuarioSTF | null;
@@ -29,11 +38,23 @@ interface ManualUsoViewProps {
 }
 
 const VIDEO_STORAGE_KEY = 'stf_colchas_manual_drive_videos_v1';
+const OFFICIAL_PDF_URL = '/MANUAL_DE_USO_STF_COLCHAS.pdf';
+const OFFICIAL_PDF_FILENAME = 'MANUAL_DE_USO_STF_COLCHAS.pdf';
+
+const CHAPTER_ICONS: Record<string, React.ReactNode> = {
+  'cap-1': <KeyRound className="w-4 h-4" />,
+  'cap-2': <Home className="w-4 h-4" />,
+  'cap-3': <Layers className="w-4 h-4" />,
+  'cap-4': <Database className="w-4 h-4" />,
+  'cap-5': <AlertTriangle className="w-4 h-4" />,
+  'cap-6': <Clock className="w-4 h-4" />,
+  'cap-7': <BarChart3 className="w-4 h-4" />,
+  'cap-8': <Target className="w-4 h-4" />
+};
 
 function toDriveEmbedUrl(rawUrl: string): string {
   const clean = rawUrl.trim();
   if (!clean) return '';
-  // Formato: https://drive.google.com/file/d/<FILE_ID>/view...
   const match = clean.match(/\/file\/d\/([^/]+)/);
   if (match && match[1]) {
     return `https://drive.google.com/file/d/${match[1]}/preview`;
@@ -50,11 +71,11 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
   solicitudes,
   metrics
 }) => {
-  const [activeChapterIdx, setActiveChapterIdx] = useState(1); // Inicia en 2. Inicio por defecto (o 1. Login)
-  const [activeFigureIdx, setActiveFigureIdx] = useState(0);
+  const [activeChapterIdx, setActiveChapterIdx] = useState(0);
   const [showRoleDrawer, setShowRoleDrawer] = useState(false);
   const [selectedRoleId, setSelectedRoleId] = useState<string>('CALIDAD_PLANTA');
-  const [lightboxFigure, setLightboxFigure] = useState<ManualFigure | null>(null);
+  const [lightboxFigure, setLightboxFigure] = useState<ManualSubFigure | null>(null);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   // Videos instructivos vinculados por capítulo en Google Drive
   const [driveVideos, setDriveVideos] = useState<Record<string, string>>(() => {
@@ -68,8 +89,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
   const [isEditingVideo, setIsEditingVideo] = useState(false);
   const [videoUrlInput, setVideoUrlInput] = useState('');
 
-  const currentChapter = CHAPTERS[activeChapterIdx] || CHAPTERS[0];
-  const currentFigure = currentChapter.figures[activeFigureIdx] || currentChapter.figures[0];
+  const currentChapter = MANUAL_CHAPTERS_FULL[activeChapterIdx] || MANUAL_CHAPTERS_FULL[0];
   const selectedRole = ROLE_GUIDES.find((r) => r.id === selectedRoleId) || ROLE_GUIDES[0];
 
   const delayedCount = solicitudes.filter((s) => s.tieneRetraso && s.estado !== 'FINALIZADO').length;
@@ -97,7 +117,6 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
   const currentVideoUrl = driveVideos[currentChapter.id] || '';
 
   useEffect(() => {
-    setActiveFigureIdx(0);
     setIsEditingVideo(false);
     setVideoUrlInput(driveVideos[currentChapter.id] || '');
   }, [activeChapterIdx]);
@@ -106,21 +125,34 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && lightboxFigure) {
         setLightboxFigure(null);
-      } else if (lightboxFigure && currentChapter.figures.length > 1) {
-        if (e.key === 'ArrowRight') {
-          const next = (activeFigureIdx + 1) % currentChapter.figures.length;
-          setActiveFigureIdx(next);
-          setLightboxFigure(currentChapter.figures[next]);
-        } else if (e.key === 'ArrowLeft') {
-          const prev = (activeFigureIdx - 1 + currentChapter.figures.length) % currentChapter.figures.length;
-          setActiveFigureIdx(prev);
-          setLightboxFigure(currentChapter.figures[prev]);
-        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxFigure, activeFigureIdx, currentChapter]);
+  }, [lightboxFigure]);
+
+  // Descarga garantizada del PDF oficial de 23 páginas (el documento oficial exacto)
+  const handleExportOfficialPdf = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      const res = await fetch(OFFICIAL_PDF_URL, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('No se pudo obtener el PDF');
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = OFFICIAL_PDF_FILENAME;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    } catch {
+      window.open(OFFICIAL_PDF_URL, '_blank', 'noopener,noreferrer');
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
 
   const handleSaveVideoLink = (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,7 +167,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
     try {
       localStorage.setItem(VIDEO_STORAGE_KEY, JSON.stringify(updated));
     } catch {
-      // ignore storage quota errors
+      // ignore
     }
     setIsEditingVideo(false);
   };
@@ -153,7 +185,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto space-y-4 pb-10 animate-in fade-in duration-300 select-none">
+    <div className="w-full max-w-[1440px] mx-auto space-y-4 pb-12 animate-in fade-in duration-300 select-none">
       {/* ================================================================== */}
       {/* 1. CABECERA SUPERIOR + PÍLDORAS DE ESTADO EN VIVO                  */}
       {/* ================================================================== */}
@@ -169,7 +201,6 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
           </p>
         </div>
 
-        {/* 3 Live Status Pills (Idéntico al diseño de referencia) */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
@@ -191,13 +222,11 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
       {/* ================================================================== */}
       <div className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="space-y-2.5">
-          {/* Role Mode Badge */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200/90 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] font-extrabold tracking-wide">
             <ShieldCheck className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
             <span>{modeLabel}</span>
           </div>
 
-          {/* 3 Compact Meta Pills */}
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-800">
               <User className="w-3.5 h-3.5 text-zinc-500" />
@@ -216,7 +245,6 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
           </div>
         </div>
 
-        {/* Right Action Buttons (Exact Reference Visual Style) */}
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
@@ -231,21 +259,27 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
             <span>Ver Guía por Rol</span>
           </button>
 
-          <a
-            href="/MANUAL_DE_USO_STF_COLCHAS.pdf"
-            download="MANUAL_DE_USO_STF_COLCHAS.pdf"
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-extrabold flex items-center gap-2 transition shadow-md shadow-indigo-500/25"
+          <button
+            type="button"
+            onClick={handleExportOfficialPdf}
+            disabled={isDownloadingPdf}
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-extrabold flex items-center gap-2 transition shadow-md shadow-indigo-500/25 cursor-pointer disabled:opacity-70"
+            title="Descargar Manual Oficial de Usuario en PDF (23 páginas ilustradas)"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Exportar Manual PDF Oficial</span>
-          </a>
+            {isDownloadingPdf ? (
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            <span>{isDownloadingPdf ? 'Descargando PDF...' : 'Exportar Manual PDF Oficial'}</span>
+          </button>
 
           <a
-            href="/manual.html"
+            href={OFFICIAL_PDF_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-bold flex items-center gap-1.5 transition"
-            title="Abrir versión imprimible completa en nueva pestaña"
+            title="Abrir el PDF oficial en nueva pestaña para imprimir"
           >
             <Printer className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-300" />
             <span>Imprimir</span>
@@ -253,7 +287,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
         </div>
       </div>
 
-      {/* PANEL DESPLEGABLE OPCIONAL: GUÍA POR ROL */}
+      {/* PANEL DESPLEGABLE: GUÍA POR ROL */}
       {showRoleDrawer && (
         <div className="bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/30 rounded-2xl p-4 space-y-3 animate-in fade-in duration-200">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -305,7 +339,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
       {/* ================================================================== */}
       <div className="w-full overflow-x-auto pb-1.5 custom-scroll">
         <div className="inline-flex items-center gap-2 min-w-full">
-          {CHAPTERS.map((ch, idx) => {
+          {MANUAL_CHAPTERS_FULL.map((ch, idx) => {
             const isActive = idx === activeChapterIdx;
             return (
               <button
@@ -318,7 +352,9 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
                     : 'bg-white dark:bg-[#0c1017] text-zinc-700 dark:text-zinc-300 border-zinc-200/90 dark:border-zinc-800 hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:text-indigo-700'
                 }`}
               >
-                <span className={isActive ? 'text-white' : 'text-zinc-400'}>{ch.icon}</span>
+                <span className={isActive ? 'text-white' : 'text-zinc-400'}>
+                  {CHAPTER_ICONS[ch.id]}
+                </span>
                 <span>
                   {idx + 1}. {ch.shortTitle}
                 </span>
@@ -373,7 +409,6 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
           </div>
         </div>
 
-        {/* Input inline para pegar enlace de Google Drive */}
         {isEditingVideo && (
           <form onSubmit={handleSaveVideoLink} className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
             <input
@@ -400,7 +435,6 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
           </form>
         )}
 
-        {/* Reproductor embebido si hay video vinculado */}
         {currentVideoUrl && !isEditingVideo && (
           <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-black aspect-video max-h-[420px] w-full">
             <iframe
@@ -414,173 +448,190 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
       </div>
 
       {/* ================================================================== */}
-      {/* 5. TARJETA TÍTULO DEL CAPÍTULO ACTUAL                              */}
+      {/* 5. ENCABEZADO DEL CAPÍTULO ACTUAL                                  */}
       {/* ================================================================== */}
       <div className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs flex items-start gap-3.5">
         <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-          {currentChapter.icon}
+          {CHAPTER_ICONS[currentChapter.id]}
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm sm:text-base font-black text-zinc-900 dark:text-white">
-            {currentChapter.title} · COLCHAS STF
+          <div className="text-[10px] font-mono font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+            {currentChapter.kicker}
+          </div>
+          <h2 className="text-base sm:text-lg font-black text-zinc-900 dark:text-white mt-0.5">
+            {currentChapter.title}
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
             {currentChapter.lead}
           </p>
         </div>
       </div>
 
       {/* ================================================================== */}
-      {/* 6. VISOR VISUAL DE CAPTURAS REALES (CON PÍLDORA FLOTANTE OSCURA)   */}
+      {/* 6. TODAS LAS SUB-SECCIONES COMPLETAS DEL CAPÍTULO (EXACTAS AL PDF) */}
       {/* ================================================================== */}
-      <div className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs">
-        <div className="relative bg-zinc-100/80 dark:bg-zinc-950 p-3 sm:p-5 flex items-center justify-center min-h-[260px] sm:min-h-[380px] group">
-          <img
-            src={currentFigure.src}
-            alt={currentFigure.title}
-            onClick={() => setLightboxFigure(currentFigure)}
-            className="max-h-[480px] w-auto max-w-full object-contain rounded-xl shadow-md border border-zinc-200/90 dark:border-zinc-800 cursor-zoom-in transition duration-300 group-hover:scale-[1.005]"
-          />
-
-          {/* Píldora Oscura Flotante Superior Derecha (Exacta al diseño de referencia!) */}
-          <div className="absolute top-5 right-5 flex items-center gap-1.5 z-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/92 text-white text-[11px] font-bold shadow-lg backdrop-blur-md border border-white/10 max-w-[72vw] sm:max-w-md truncate">
-              <Camera className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
-              <span className="truncate">
-                {currentFigure.tag} - {currentFigure.title}
-              </span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setLightboxFigure(currentFigure)}
-              className="p-2 rounded-xl bg-slate-900/92 hover:bg-indigo-600 text-white shadow-lg border border-white/10 transition cursor-pointer"
-              title="Ampliar captura en pantalla completa"
-            >
-              <Maximize2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {/* Flechas Anterior / Siguiente cuando hay varias capturas */}
-          {currentChapter.figures.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveFigureIdx(
-                    (activeFigureIdx - 1 + currentChapter.figures.length) % currentChapter.figures.length
-                  )
-                }
-                className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-indigo-600 hover:text-white border border-zinc-200 text-zinc-800 flex items-center justify-center transition cursor-pointer shadow-md"
-                title="Captura anterior"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveFigureIdx((activeFigureIdx + 1) % currentChapter.figures.length)
-                }
-                className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-indigo-600 hover:text-white border border-zinc-200 text-zinc-800 flex items-center justify-center transition cursor-pointer shadow-md"
-                title="Siguiente captura"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Descripción de la captura */}
-        <div className="px-5 py-3.5 border-t border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#0c1017] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <div>
-            <span className="font-mono font-black text-indigo-600 dark:text-indigo-400 mr-2">
-              {currentFigure.tag}
-            </span>
-            <span className="font-bold text-zinc-900 dark:text-white">{currentFigure.title}: </span>
-            <span className="text-zinc-600 dark:text-zinc-400">{currentFigure.caption}</span>
-          </div>
-          {currentChapter.figures.length > 1 && (
-            <span className="text-[11px] font-mono font-bold text-zinc-500 shrink-0">
-              {activeFigureIdx + 1} / {currentChapter.figures.length}
-            </span>
-          )}
-        </div>
-
-        {/* Tira de miniaturas si hay más de 1 captura */}
-        {currentChapter.figures.length > 1 && (
-          <div className="px-4 py-3 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/40 flex items-center gap-2.5 overflow-x-auto custom-scroll">
-            {currentChapter.figures.map((fig, idx) => (
-              <button
-                key={fig.tag}
-                type="button"
-                onClick={() => setActiveFigureIdx(idx)}
-                className={`relative rounded-xl overflow-hidden border-2 transition cursor-pointer shrink-0 w-28 h-16 bg-zinc-200 ${
-                  idx === activeFigureIdx
-                    ? 'border-indigo-600 ring-2 ring-indigo-500/30 scale-[1.03] shadow-sm'
-                    : 'border-zinc-300 dark:border-zinc-700 opacity-70 hover:opacity-100'
-                }`}
-                title={`${fig.tag} — ${fig.title}`}
-              >
-                <img src={fig.src} alt={fig.tag} className="w-full h-full object-cover" />
-                <span className="absolute bottom-0 inset-x-0 bg-slate-900/80 text-[9px] font-mono font-bold text-white px-1.5 py-0.5 truncate">
-                  {fig.tag}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* ================================================================== */}
-      {/* 7. PUNTOS CLAVE, FLUJO PASO A PASO Y NOTA OPERATIVA                */}
-      {/* ================================================================== */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-        {currentChapter.highlights.map((h, i) => (
-          <div
-            key={i}
-            className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs space-y-1.5"
+      <div className="space-y-4">
+        {currentChapter.subsections.map((sub) => (
+          <article
+            key={sub.id}
+            className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4"
           >
-            <div className="flex items-center gap-2 text-xs font-extrabold text-zinc-900 dark:text-white">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[10px] font-mono font-black shrink-0">
-                {i + 1}
-              </span>
-              <span>{h.title}</span>
+            {/* Título y párrafos de la sub-sección */}
+            <div className="space-y-2">
+              <h3 className="text-sm sm:text-base font-black text-zinc-900 dark:text-white border-b border-zinc-100 dark:border-zinc-800 pb-2">
+                {sub.heading}
+              </h3>
+              {sub.paragraphs.map((p, idx) => (
+                <p key={idx} className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                  {p}
+                </p>
+              ))}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{h.desc}</p>
-          </div>
+
+            {/* Capturas reales de esta sub-sección */}
+            {sub.figures && sub.figures.length > 0 && (
+              <div className="space-y-4">
+                {sub.figures.map((fig) => (
+                  <div
+                    key={fig.tag}
+                    className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800 overflow-hidden bg-zinc-50 dark:bg-zinc-950"
+                  >
+                    <div className="relative bg-zinc-100/80 dark:bg-zinc-950 p-3 sm:p-4 flex items-center justify-center group">
+                      <img
+                        src={fig.src}
+                        alt={fig.title}
+                        onClick={() => setLightboxFigure(fig)}
+                        className="max-h-[460px] w-auto max-w-full object-contain rounded-xl shadow-md border border-zinc-200/90 dark:border-zinc-800 cursor-zoom-in transition duration-300 group-hover:scale-[1.005]"
+                      />
+                      {/* Píldora Oscura Flotante Superior Derecha */}
+                      <div className="absolute top-4 right-4 flex items-center gap-1.5 z-10">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/92 text-white text-[11px] font-bold shadow-lg backdrop-blur-md border border-white/10 max-w-[70vw] sm:max-w-md truncate">
+                          <Camera className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+                          <span className="truncate">
+                            {fig.tag} - {fig.title}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setLightboxFigure(fig)}
+                          className="p-2 rounded-xl bg-slate-900/92 hover:bg-indigo-600 text-white shadow-lg border border-white/10 transition cursor-pointer"
+                          title="Ampliar imagen en pantalla completa"
+                        >
+                          <Maximize2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="px-4 py-3 border-t border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#0c1017] text-xs">
+                      <span className="font-mono font-black text-indigo-600 dark:text-indigo-400 uppercase mr-2">
+                        {fig.tag}
+                      </span>
+                      <span className="text-zinc-600 dark:text-zinc-300">{fig.caption}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Tarjetas de Especificaciones Numeradas (1, 2, 3, 4) */}
+            {sub.specs && sub.specs.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {sub.specs.map((sp) => (
+                  <div
+                    key={sp.num}
+                    className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/90 dark:border-zinc-800 space-y-1.5"
+                  >
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-zinc-900 dark:text-white uppercase tracking-wide">
+                      <span className="w-5 h-5 rounded-md bg-zinc-900 dark:bg-indigo-600 text-amber-300 dark:text-white flex items-center justify-center text-[10px] font-mono font-black shrink-0">
+                        {sp.num}
+                      </span>
+                      <span>{sp.title}</span>
+                    </div>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">{sp.desc}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Tabla Corporativa (ej. Modalidades de Autenticación) */}
+            {sub.table && (
+              <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-zinc-900 text-white">
+                      {sub.table.headers.map((h, i) => (
+                        <th key={i} className="px-3.5 py-2.5 font-bold uppercase tracking-wider text-[10.5px]">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                    {sub.table.rows.map((row, rIdx) => (
+                      <tr key={rIdx} className="even:bg-zinc-50 dark:even:bg-zinc-900/40">
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className={`px-3.5 py-3 align-top leading-relaxed ${
+                              cIdx === 0
+                                ? 'font-bold text-zinc-900 dark:text-white whitespace-nowrap'
+                                : 'text-zinc-600 dark:text-zinc-300'
+                            }`}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Lista de Pasos Numerados */}
+            {sub.steps && sub.steps.length > 0 && (
+              <ol className="space-y-2.5">
+                {sub.steps.map((st) => (
+                  <li
+                    key={st.badge}
+                    className="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800 text-xs"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-zinc-900 dark:bg-indigo-600 text-white font-mono font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                      {st.badge}
+                    </span>
+                    <div className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                      <strong className="text-zinc-900 dark:text-white">{st.title}: </strong>
+                      {st.desc}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            {/* Nota Operativa / de Seguridad */}
+            {sub.note && (
+              <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/30 border-l-4 border-l-amber-500 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="font-extrabold">{sub.note.title}: </strong>
+                  <span>{sub.note.text}</span>
+                </div>
+              </div>
+            )}
+          </article>
         ))}
       </div>
 
-      {currentChapter.steps && currentChapter.steps.length > 0 && (
-        <div className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-            Flujo Operativo Paso a Paso
-          </div>
-          <ol className="space-y-2">
-            {currentChapter.steps.map((st, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
-                <span className="w-5 h-5 rounded-full bg-indigo-600 text-white font-mono font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                  {idx + 1}
-                </span>
-                <span className="leading-relaxed">{st}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-
-      {currentChapter.note && (
-        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-          <span>{currentChapter.note}</span>
-        </div>
-      )}
-
-      {/* NAVEGACIÓN INFERIOR ENTRE CAPÍTULOS */}
+      {/* ================================================================== */}
+      {/* 7. NAVEGACIÓN INFERIOR ENTRE CAPÍTULOS                             */}
+      {/* ================================================================== */}
       <div className="flex items-center justify-between pt-2">
         <button
           type="button"
           disabled={activeChapterIdx <= 0}
-          onClick={() => setActiveChapterIdx(Math.max(0, activeChapterIdx - 1))}
+          onClick={() => {
+            setActiveChapterIdx(Math.max(0, activeChapterIdx - 1));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -588,19 +639,22 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
         </button>
 
         <a
-          href="/manual.html"
+          href={OFFICIAL_PDF_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
         >
-          <span>Abrir versión web completa</span>
+          <span>Ver PDF Oficial completo (23 páginas)</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
 
         <button
           type="button"
-          disabled={activeChapterIdx >= CHAPTERS.length - 1}
-          onClick={() => setActiveChapterIdx(Math.min(CHAPTERS.length - 1, activeChapterIdx + 1))}
+          disabled={activeChapterIdx >= MANUAL_CHAPTERS_FULL.length - 1}
+          onClick={() => {
+            setActiveChapterIdx(Math.min(MANUAL_CHAPTERS_FULL.length - 1, activeChapterIdx + 1));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 shadow-sm"
         >
           <span>Siguiente Capítulo</span>
