@@ -26,14 +26,14 @@ interface ManualOperacionModalProps {
   onClose: () => void;
 }
 
-interface ManualFigure {
+export interface ManualFigure {
   tag: string;
   src: string;
   title: string;
   caption: string;
 }
 
-interface ManualChapter {
+export interface ManualChapter {
   id: string;
   number: string;
   shortTitle: string;
@@ -48,7 +48,7 @@ interface ManualChapter {
   note?: string;
 }
 
-interface RoleQuickGuide {
+export interface RoleQuickGuide {
   id: string;
   label: string;
   ids: string;
@@ -57,7 +57,7 @@ interface RoleQuickGuide {
   rules: string[];
 }
 
-const ROLE_GUIDES: RoleQuickGuide[] = [
+export const ROLE_GUIDES: RoleQuickGuide[] = [
   {
     id: 'CALIDAD_PLANTA',
     label: 'Calidad Planta',
@@ -108,7 +108,7 @@ const ROLE_GUIDES: RoleQuickGuide[] = [
   }
 ];
 
-const CHAPTERS: ManualChapter[] = [
+export const CHAPTERS: ManualChapter[] = [
   {
     id: 'cap-1',
     number: '01',

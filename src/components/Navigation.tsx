@@ -9,4 +9,5 @@ export type TabType =
   | 'cumplimiento'
   | 'chat'
   | 'soporte-auditoria'
-  | 'sql-backup';
+  | 'sql-backup'
+  | 'manual-uso';

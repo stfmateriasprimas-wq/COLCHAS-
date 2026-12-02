@@ -1,0 +1,642 @@
+import React, { useState, useEffect } from 'react';
+import {
+  ShieldCheck,
+  User,
+  Layers,
+  Eye,
+  Download,
+  Printer,
+  Video,
+  PlusCircle,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  X,
+  CheckCircle2,
+  Lock,
+  Trash2,
+  ExternalLink
+} from 'lucide-react';
+import { UsuarioSTF, isAdminUser, isSoporteUser, isLavanderiaUser } from '../../services/authService';
+import { SolicitudColcha, KpiMetrics } from '../../types';
+import { CHAPTERS, ROLE_GUIDES, ManualFigure } from '../Auth/ManualOperacionModal';
+
+interface ManualUsoViewProps {
+  currentUser: UsuarioSTF | null;
+  solicitudes: SolicitudColcha[];
+  metrics: KpiMetrics;
+}
+
+const VIDEO_STORAGE_KEY = 'stf_colchas_manual_drive_videos_v1';
+
+function toDriveEmbedUrl(rawUrl: string): string {
+  const clean = rawUrl.trim();
+  if (!clean) return '';
+  // Formato: https://drive.google.com/file/d/<FILE_ID>/view...
+  const match = clean.match(/\/file\/d\/([^/]+)/);
+  if (match && match[1]) {
+    return `https://drive.google.com/file/d/${match[1]}/preview`;
+  }
+  const idParam = clean.match(/[?&]id=([^&]+)/);
+  if (idParam && idParam[1]) {
+    return `https://drive.google.com/file/d/${idParam[1]}/preview`;
+  }
+  return clean;
+}
+
+export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
+  currentUser,
+  solicitudes,
+  metrics
+}) => {
+  const [activeChapterIdx, setActiveChapterIdx] = useState(1); // Inicia en 2. Inicio por defecto (o 1. Login)
+  const [activeFigureIdx, setActiveFigureIdx] = useState(0);
+  const [showRoleDrawer, setShowRoleDrawer] = useState(false);
+  const [selectedRoleId, setSelectedRoleId] = useState<string>('CALIDAD_PLANTA');
+  const [lightboxFigure, setLightboxFigure] = useState<ManualFigure | null>(null);
+
+  // Videos instructivos vinculados por capítulo en Google Drive
+  const [driveVideos, setDriveVideos] = useState<Record<string, string>>(() => {
+    try {
+      const saved = localStorage.getItem(VIDEO_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [isEditingVideo, setIsEditingVideo] = useState(false);
+  const [videoUrlInput, setVideoUrlInput] = useState('');
+
+  const currentChapter = CHAPTERS[activeChapterIdx] || CHAPTERS[0];
+  const currentFigure = currentChapter.figures[activeFigureIdx] || currentChapter.figures[0];
+  const selectedRole = ROLE_GUIDES.find((r) => r.id === selectedRoleId) || ROLE_GUIDES[0];
+
+  const delayedCount = solicitudes.filter((s) => s.tieneRetraso && s.estado !== 'FINALIZADO').length;
+  const cumplimientoPct =
+    solicitudes.length > 0
+      ? Math.round(
+          (solicitudes.filter((s) => s.estado === 'FINALIZADO' || !s.tieneRetraso).length /
+            solicitudes.length) *
+            1000
+        ) / 10
+      : 100;
+
+  const isAdmin = isAdminUser(currentUser);
+  const isSoporte = isSoporteUser(currentUser);
+  const isLav = isLavanderiaUser(currentUser);
+
+  const modeLabel = isAdmin
+    ? 'MODO ADMINISTRADOR (COLCHAS STF)'
+    : isSoporte
+    ? 'MODO SOPORTE TÉCNICO (TI STF)'
+    : isLav
+    ? 'MODO LAVANDERÍA (COLFACTORY ZF)'
+    : `MODO ${currentUser?.rol || 'OPERATIVO'} (COLCHAS STF)`;
+
+  const currentVideoUrl = driveVideos[currentChapter.id] || '';
+
+  useEffect(() => {
+    setActiveFigureIdx(0);
+    setIsEditingVideo(false);
+    setVideoUrlInput(driveVideos[currentChapter.id] || '');
+  }, [activeChapterIdx]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && lightboxFigure) {
+        setLightboxFigure(null);
+      } else if (lightboxFigure && currentChapter.figures.length > 1) {
+        if (e.key === 'ArrowRight') {
+          const next = (activeFigureIdx + 1) % currentChapter.figures.length;
+          setActiveFigureIdx(next);
+          setLightboxFigure(currentChapter.figures[next]);
+        } else if (e.key === 'ArrowLeft') {
+          const prev = (activeFigureIdx - 1 + currentChapter.figures.length) % currentChapter.figures.length;
+          setActiveFigureIdx(prev);
+          setLightboxFigure(currentChapter.figures[prev]);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxFigure, activeFigureIdx, currentChapter]);
+
+  const handleSaveVideoLink = (e: React.FormEvent) => {
+    e.preventDefault();
+    const embedUrl = toDriveEmbedUrl(videoUrlInput);
+    const updated = { ...driveVideos };
+    if (embedUrl) {
+      updated[currentChapter.id] = embedUrl;
+    } else {
+      delete updated[currentChapter.id];
+    }
+    setDriveVideos(updated);
+    try {
+      localStorage.setItem(VIDEO_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore storage quota errors
+    }
+    setIsEditingVideo(false);
+  };
+
+  const handleRemoveVideo = () => {
+    const updated = { ...driveVideos };
+    delete updated[currentChapter.id];
+    setDriveVideos(updated);
+    setVideoUrlInput('');
+    try {
+      localStorage.setItem(VIDEO_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  return (
+    <div className="w-full max-w-[1440px] mx-auto space-y-4 pb-10 animate-in fade-in duration-300 select-none">
+      {/* ================================================================== */}
+      {/* 1. CABECERA SUPERIOR + PÍLDORAS DE ESTADO EN VIVO                  */}
+      {/* ================================================================== */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-1">
+        <div>
+          <h1 className="text-lg sm:text-xl font-black tracking-tight text-zinc-900 dark:text-white flex flex-wrap items-center gap-1.5">
+            <span>Manual de Operaciones &amp; Centro de Ayuda</span>
+            <span className="text-zinc-400">·</span>
+            <span className="text-indigo-600 dark:text-indigo-400">STF GROUP</span>
+          </h1>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Guía oficial operativa para {currentUser?.rol || 'el equipo'}: control de calidad textil, trazabilidad OP, etiquetado QR e indicadores SLA / OTIF.
+          </p>
+        </div>
+
+        {/* 3 Live Status Pills (Idéntico al diseño de referencia) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            {metrics.totalHistorico} OPs Registradas
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-amber-500" />
+            {delayedCount} En Riesgo SLA
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-800 dark:text-zinc-100 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-indigo-500" />
+            Cumplimiento Global: {cumplimientoPct}%
+          </span>
+        </div>
+      </div>
+
+      {/* ================================================================== */}
+      {/* 2. TARJETA BANNER DE PERFIL Y ACCIONES OFICIALES                   */}
+      {/* ================================================================== */}
+      <div className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="space-y-2.5">
+          {/* Role Mode Badge */}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200/90 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] font-extrabold tracking-wide">
+            <ShieldCheck className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+            <span>{modeLabel}</span>
+          </div>
+
+          {/* 3 Compact Meta Pills */}
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-800">
+              <User className="w-3.5 h-3.5 text-zinc-500" />
+              <span>
+                {currentUser?.nombre || 'Usuario STF'} ({currentUser?.id || 'STF'})
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-800">
+              <Layers className="w-3.5 h-3.5 text-indigo-500" />
+              <span>Supervisión de {metrics.totalEnProceso} OPs Activas</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-bold">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Sheets Conectado</span>
+            </span>
+          </div>
+        </div>
+
+        {/* Right Action Buttons (Exact Reference Visual Style) */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setShowRoleDrawer((v) => !v)}
+            className={`px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+              showRoleDrawer
+                ? 'bg-indigo-50 border-indigo-300 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-500/50 dark:text-indigo-300'
+                : 'bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200'
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5 text-zinc-500" />
+            <span>Ver Guía por Rol</span>
+          </button>
+
+          <a
+            href="/MANUAL_DE_USO_STF_COLCHAS.pdf"
+            download="MANUAL_DE_USO_STF_COLCHAS.pdf"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-extrabold flex items-center gap-2 transition shadow-md shadow-indigo-500/25"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Exportar Manual PDF Oficial</span>
+          </a>
+
+          <a
+            href="/manual.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-bold flex items-center gap-1.5 transition"
+            title="Abrir versión imprimible completa en nueva pestaña"
+          >
+            <Printer className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-300" />
+            <span>Imprimir</span>
+          </a>
+        </div>
+      </div>
+
+      {/* PANEL DESPLEGABLE OPCIONAL: GUÍA POR ROL */}
+      {showRoleDrawer && (
+        <div className="bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/30 rounded-2xl p-4 space-y-3 animate-in fade-in duration-200">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {ROLE_GUIDES.map((role) => (
+              <button
+                key={role.id}
+                type="button"
+                onClick={() => setSelectedRoleId(role.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                  selectedRole.id === role.id
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-indigo-200/80 dark:border-zinc-700 hover:bg-indigo-100/60'
+                }`}
+              >
+                {role.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-black text-zinc-900 dark:text-white">{selectedRole.label}</span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300">
+                  IDs: {selectedRole.ids}
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">
+                  {selectedRole.stage}
+                </span>
+              </div>
+              <p className="text-zinc-700 dark:text-zinc-300">{selectedRole.summary}</p>
+            </div>
+            <div className="flex flex-wrap gap-1.5 shrink-0">
+              {selectedRole.rules.map((r, i) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-indigo-200/70 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  {r}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================== */}
+      {/* 3. BARRA HORIZONTAL DE PESTAÑAS DE CAPÍTULOS (1 A 8)               */}
+      {/* ================================================================== */}
+      <div className="w-full overflow-x-auto pb-1.5 custom-scroll">
+        <div className="inline-flex items-center gap-2 min-w-full">
+          {CHAPTERS.map((ch, idx) => {
+            const isActive = idx === activeChapterIdx;
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => setActiveChapterIdx(idx)}
+                className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition cursor-pointer shrink-0 border ${
+                  isActive
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md shadow-indigo-500/25'
+                    : 'bg-white dark:bg-[#0c1017] text-zinc-700 dark:text-zinc-300 border-zinc-200/90 dark:border-zinc-800 hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:text-indigo-700'
+                }`}
+              >
+                <span className={isActive ? 'text-white' : 'text-zinc-400'}>{ch.icon}</span>
+                <span>
+                  {idx + 1}. {ch.shortTitle}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ================================================================== */}
+      {/* 4. TARJETA DE VIDEO INSTRUCTIVO · GOOGLE DRIVE                     */}
+      {/* ================================================================== */}
+      <div className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <Video className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 rounded-md mb-1">
+                <Lock className="w-2.5 h-2.5" />
+                <span>Video Instructivo · Google Drive</span>
+              </span>
+              <h3 className="text-xs sm:text-sm font-extrabold text-zinc-900 dark:text-white">
+                Video Instructivo de {activeChapterIdx + 1}. {currentChapter.shortTitle} ({currentChapter.title})
+              </h3>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Espacio listo para reproducir el video interno desde Google Drive sin salir del aplicativo.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {currentVideoUrl && (
+              <button
+                type="button"
+                onClick={handleRemoveVideo}
+                className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition cursor-pointer"
+                title="Quitar video vinculado"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsEditingVideo((v) => !v)}
+              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-sm shadow-indigo-500/20"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>{currentVideoUrl ? 'Cambiar Video Drive' : 'Vincular Video Drive'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Input inline para pegar enlace de Google Drive */}
+        {isEditingVideo && (
+          <form onSubmit={handleSaveVideoLink} className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+            <input
+              type="url"
+              value={videoUrlInput}
+              onChange={(e) => setVideoUrlInput(e.target.value)}
+              placeholder="Pega aquí el enlace compartido de Google Drive (ej. https://drive.google.com/file/d/.../view)"
+              className="flex-1 px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500"
+              required
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+            >
+              Guardar Video
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsEditingVideo(false)}
+              className="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-bold cursor-pointer"
+            >
+              Cancelar
+            </button>
+          </form>
+        )}
+
+        {/* Reproductor embebido si hay video vinculado */}
+        {currentVideoUrl && !isEditingVideo && (
+          <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-black aspect-video max-h-[420px] w-full">
+            <iframe
+              src={currentVideoUrl}
+              className="w-full h-full border-0"
+              allow="autoplay; fullscreen"
+              title={`Video instructivo ${currentChapter.shortTitle}`}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* ================================================================== */}
+      {/* 5. TARJETA TÍTULO DEL CAPÍTULO ACTUAL                              */}
+      {/* ================================================================== */}
+      <div className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs flex items-start gap-3.5">
+        <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          {currentChapter.icon}
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-sm sm:text-base font-black text-zinc-900 dark:text-white">
+            {currentChapter.title} · COLCHAS STF
+          </h2>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+            {currentChapter.lead}
+          </p>
+        </div>
+      </div>
+
+      {/* ================================================================== */}
+      {/* 6. VISOR VISUAL DE CAPTURAS REALES (CON PÍLDORA FLOTANTE OSCURA)   */}
+      {/* ================================================================== */}
+      <div className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs">
+        <div className="relative bg-zinc-100/80 dark:bg-zinc-950 p-3 sm:p-5 flex items-center justify-center min-h-[260px] sm:min-h-[380px] group">
+          <img
+            src={currentFigure.src}
+            alt={currentFigure.title}
+            onClick={() => setLightboxFigure(currentFigure)}
+            className="max-h-[480px] w-auto max-w-full object-contain rounded-xl shadow-md border border-zinc-200/90 dark:border-zinc-800 cursor-zoom-in transition duration-300 group-hover:scale-[1.005]"
+          />
+
+          {/* Píldora Oscura Flotante Superior Derecha (Exacta al diseño de referencia!) */}
+          <div className="absolute top-5 right-5 flex items-center gap-1.5 z-10">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/92 text-white text-[11px] font-bold shadow-lg backdrop-blur-md border border-white/10 max-w-[72vw] sm:max-w-md truncate">
+              <Camera className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+              <span className="truncate">
+                {currentFigure.tag} - {currentFigure.title}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setLightboxFigure(currentFigure)}
+              className="p-2 rounded-xl bg-slate-900/92 hover:bg-indigo-600 text-white shadow-lg border border-white/10 transition cursor-pointer"
+              title="Ampliar captura en pantalla completa"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Flechas Anterior / Siguiente cuando hay varias capturas */}
+          {currentChapter.figures.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveFigureIdx(
+                    (activeFigureIdx - 1 + currentChapter.figures.length) % currentChapter.figures.length
+                  )
+                }
+                className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-indigo-600 hover:text-white border border-zinc-200 text-zinc-800 flex items-center justify-center transition cursor-pointer shadow-md"
+                title="Captura anterior"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveFigureIdx((activeFigureIdx + 1) % currentChapter.figures.length)
+                }
+                className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-indigo-600 hover:text-white border border-zinc-200 text-zinc-800 flex items-center justify-center transition cursor-pointer shadow-md"
+                title="Siguiente captura"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Descripción de la captura */}
+        <div className="px-5 py-3.5 border-t border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#0c1017] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div>
+            <span className="font-mono font-black text-indigo-600 dark:text-indigo-400 mr-2">
+              {currentFigure.tag}
+            </span>
+            <span className="font-bold text-zinc-900 dark:text-white">{currentFigure.title}: </span>
+            <span className="text-zinc-600 dark:text-zinc-400">{currentFigure.caption}</span>
+          </div>
+          {currentChapter.figures.length > 1 && (
+            <span className="text-[11px] font-mono font-bold text-zinc-500 shrink-0">
+              {activeFigureIdx + 1} / {currentChapter.figures.length}
+            </span>
+          )}
+        </div>
+
+        {/* Tira de miniaturas si hay más de 1 captura */}
+        {currentChapter.figures.length > 1 && (
+          <div className="px-4 py-3 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/40 flex items-center gap-2.5 overflow-x-auto custom-scroll">
+            {currentChapter.figures.map((fig, idx) => (
+              <button
+                key={fig.tag}
+                type="button"
+                onClick={() => setActiveFigureIdx(idx)}
+                className={`relative rounded-xl overflow-hidden border-2 transition cursor-pointer shrink-0 w-28 h-16 bg-zinc-200 ${
+                  idx === activeFigureIdx
+                    ? 'border-indigo-600 ring-2 ring-indigo-500/30 scale-[1.03] shadow-sm'
+                    : 'border-zinc-300 dark:border-zinc-700 opacity-70 hover:opacity-100'
+                }`}
+                title={`${fig.tag} — ${fig.title}`}
+              >
+                <img src={fig.src} alt={fig.tag} className="w-full h-full object-cover" />
+                <span className="absolute bottom-0 inset-x-0 bg-slate-900/80 text-[9px] font-mono font-bold text-white px-1.5 py-0.5 truncate">
+                  {fig.tag}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ================================================================== */}
+      {/* 7. PUNTOS CLAVE, FLUJO PASO A PASO Y NOTA OPERATIVA                */}
+      {/* ================================================================== */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        {currentChapter.highlights.map((h, i) => (
+          <div
+            key={i}
+            className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs space-y-1.5"
+          >
+            <div className="flex items-center gap-2 text-xs font-extrabold text-zinc-900 dark:text-white">
+              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[10px] font-mono font-black shrink-0">
+                {i + 1}
+              </span>
+              <span>{h.title}</span>
+            </div>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{h.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      {currentChapter.steps && currentChapter.steps.length > 0 && (
+        <div className="bg-white dark:bg-[#0c1017] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+          <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Flujo Operativo Paso a Paso
+          </div>
+          <ol className="space-y-2">
+            {currentChapter.steps.map((st, idx) => (
+              <li key={idx} className="flex items-start gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                <span className="w-5 h-5 rounded-full bg-indigo-600 text-white font-mono font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                  {idx + 1}
+                </span>
+                <span className="leading-relaxed">{st}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {currentChapter.note && (
+        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <span>{currentChapter.note}</span>
+        </div>
+      )}
+
+      {/* NAVEGACIÓN INFERIOR ENTRE CAPÍTULOS */}
+      <div className="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          disabled={activeChapterIdx <= 0}
+          onClick={() => setActiveChapterIdx(Math.max(0, activeChapterIdx - 1))}
+          className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Capítulo Anterior</span>
+        </button>
+
+        <a
+          href="/manual.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+        >
+          <span>Abrir versión web completa</span>
+          <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+
+        <button
+          type="button"
+          disabled={activeChapterIdx >= CHAPTERS.length - 1}
+          onClick={() => setActiveChapterIdx(Math.min(CHAPTERS.length - 1, activeChapterIdx + 1))}
+          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 shadow-sm"
+        >
+          <span>Siguiente Capítulo</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* LIGHTBOX FULLSCREEN */}
+      {lightboxFigure && (
+        <div
+          className="fixed inset-0 z-[70] bg-zinc-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-200"
+          onClick={() => setLightboxFigure(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxFigure(null)}
+            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center transition cursor-pointer shadow-lg"
+            title="Cerrar vista ampliada (Esc)"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <img
+            src={lightboxFigure.src}
+            alt={lightboxFigure.title}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[82vh] max-w-[94vw] object-contain rounded-2xl border border-white/20 shadow-2xl bg-white"
+          />
+
+          <div className="mt-4 px-5 py-2.5 rounded-2xl bg-white text-zinc-900 border border-zinc-200 text-xs max-w-3xl text-center shadow-xl">
+            <span className="font-mono font-black text-indigo-600 mr-2">{lightboxFigure.tag}</span>
+            <span className="font-bold text-zinc-950">{lightboxFigure.title}</span>
+            <span className="text-zinc-600"> — {lightboxFigure.caption}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

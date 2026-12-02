@@ -11,7 +11,8 @@ import {
   Moon, 
   Sun, 
   LogOut, 
-  X
+  X,
+  BookOpen
 } from 'lucide-react';
 import { TabType } from '../Navigation';
 import { UsuarioSTF, isSoporteUser } from '../../services/authService';
@@ -318,6 +319,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {!isCollapsed && (
                 <span className="truncate">
                   {isDarkMode ? 'Modo Claro' : 'Modo Oscuro'}
+                </span>
+              )}
+            </button>
+
+            {/* BOTÓN MANUAL DE USO (ENTRE MODO OSCURO Y CERRAR SESIÓN) */}
+            <button
+              type="button"
+              onClick={() => {
+                onSelectTab('manual-uso');
+                if (onCloseMobile) onCloseMobile();
+              }}
+              title="Manual de Uso & Centro de Ayuda"
+              className={`
+                flex items-center text-xs sm:text-sm font-bold
+                transition-all duration-200 cursor-pointer group
+                ${isCollapsed ? 'w-11 h-11 justify-center rounded-2xl mx-auto' : 'w-full gap-3.5 px-3.5 py-2.5 rounded-2xl'}
+                ${
+                  activeTab === 'manual-uso'
+                    ? 'bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-600 text-white shadow-md shadow-indigo-500/30 font-black'
+                    : 'bg-indigo-50/90 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 shadow-2xs'
+                }
+              `}
+            >
+              <span className="shrink-0 transition-transform duration-200 group-hover:scale-110 flex items-center justify-center">
+                <BookOpen className={`w-5 h-5 ${activeTab === 'manual-uso' ? 'text-white' : 'text-indigo-600 dark:text-indigo-400 group-hover:text-white'}`} />
+              </span>
+              {!isCollapsed && (
+                <span className="truncate tracking-wide">
+                  Manual de Uso
                 </span>
               )}
             </button>

@@ -30,6 +30,7 @@ const SqlBackupPanel = lazy(() => import('./components/Soporte/SqlBackupPanel').
 const QrScannerModal = lazy(() => import('./components/Scanner/QrScannerModal').then(m => ({ default: m.QrScannerModal })));
 const EditarOpFinalizadaModal = lazy(() => import('./components/Bandeja/EditarOpFinalizadaModal').then(m => ({ default: m.EditarOpFinalizadaModal })));
 const ReporteComiteModal = lazy(() => import('./components/Estadisticas/ReporteComiteModal').then(m => ({ default: m.ReporteComiteModal })));
+const ManualUsoView = lazy(() => import('./components/Manual/ManualUsoView').then(m => ({ default: m.ManualUsoView })));
 import { Sidebar } from './components/Navigation/Sidebar';
 import { 
   fetchMonitoreoSheet, 
@@ -258,7 +259,8 @@ export function App() {
     'cumplimiento': 'Indicador de Cumplimiento & Cobertura',
     'chat': 'Chat Colaborativo STF',
     'soporte-auditoria': 'Auditoría & Historial Forense',
-    'sql-backup': 'Respaldo SQL (Supabase PostgreSQL)'
+    'sql-backup': 'Respaldo SQL (Supabase PostgreSQL)',
+    'manual-uso': 'Manual de Uso & Centro de Ayuda'
   };
 
   // Auditoría forense en tiempo real: registro silencioso del recorrido y áreas de trabajo visitadas
@@ -1623,6 +1625,19 @@ export function App() {
                 currentUser={currentUser}
                 solicitudes={solicitudes}
                 isDarkMode={isDarkMode}
+              />
+            </Suspense>
+          </div>
+        )}
+
+        {/* VIEW 11: MANUAL DE OPERACIONES & CENTRO DE AYUDA INTERNO */}
+        {activeTab === 'manual-uso' && (
+          <div className="animate-in fade-in duration-200">
+            <Suspense fallback={ViewLoadingFallback}>
+              <ManualUsoView
+                currentUser={currentUser}
+                solicitudes={solicitudes}
+                metrics={metrics}
               />
             </Suspense>
           </div>
