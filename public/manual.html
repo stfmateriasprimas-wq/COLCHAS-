@@ -7,7 +7,7 @@
   <style>
     @page {
       size: letter;
-      margin: 16mm 16mm 18mm 16mm;
+      margin: 11mm 12mm 13mm 12mm;
     }
 
     * {
@@ -463,20 +463,108 @@
       color: #71717a;
     }
 
-    .page-break {
+    /* Table of Contents */
+    .toc-section {
+      padding: 26px 48px 28px 48px;
+      background: #fafafa;
+      border-bottom: 1px solid #e4e4e7;
+    }
+
+    .toc-title {
+      font-size: 9pt;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #b45309;
+      margin: 0 0 14px 0;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .toc-item:hover {
+      border-color: #d97706;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #18181b;
+      color: #fcd34d;
+      font-size: 8.5pt;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .toc-name {
+      font-size: 9.4pt;
+      font-weight: 700;
+      color: #09090b;
+      line-height: 1.25;
+    }
+
+    .toc-sub {
+      font-size: 8.2pt;
+      color: #52525b;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Chapter Section Divider (Natural flow, no huge blank gaps) */
+    .chapter-section {
+      padding-top: 28px;
+      margin-top: 28px;
+      border-top: 2px solid #e4e4e7;
+    }
+
+    .chapter-section:first-child {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: none;
+    }
+
+    .page-break-after-toc {
       page-break-before: always;
       break-before: page;
     }
 
     @media (max-width: 680px) {
-      .cover, .content { padding: 26px 22px; }
+      .cover, .content, .toc-section { padding: 24px 20px; }
       .cover-meta { grid-template-columns: 1fr 1fr; }
-      .spec-grid { grid-template-columns: 1fr; }
+      .spec-grid, .toc-grid { grid-template-columns: 1fr; }
       .document-sheet { margin: 0; border-radius: 0; border: none; }
     }
 
     @media print {
-      body { background: #ffffff; }
+      body {
+        background: #ffffff;
+        font-size: 9.4pt;
+        line-height: 1.48;
+      }
       .web-toolbar { display: none !important; }
       .document-sheet {
         margin: 0;
@@ -485,8 +573,31 @@
         box-shadow: none;
         border: none;
       }
-      .cover { padding: 34px 36px 30px 36px; }
-      .content { padding: 28px 36px 24px 36px; }
+      .cover { padding: 30px 32px 26px 32px; }
+      .cover h1 { font-size: 22pt; }
+      .toc-section { padding: 20px 32px 22px 32px; }
+      .content { padding: 18px 28px 18px 28px; }
+      .chapter-section { padding-top: 18px; margin-top: 18px; }
+      .chapter-header { margin-bottom: 14px; padding-bottom: 10px; }
+      .chapter-title { font-size: 15.5pt; }
+      h2 { font-size: 11.5pt; margin: 16px 0 7px 0; }
+      p { margin: 0 0 8px 0; }
+      .figure-card { margin: 12px 0 14px 0; box-shadow: none; }
+      .figure-img-wrap { text-align: center; background: #0b0e14; }
+      .figure-img-wrap img {
+        max-height: 82mm;
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+      .figure-caption { padding: 7px 12px; font-size: 8.4pt; }
+      .spec-grid { gap: 9px; margin: 10px 0 14px 0; }
+      .spec-box { padding: 10px 12px; }
+      .steps-list { gap: 7px; margin: 10px 0 14px 0; }
+      .step-item { padding: 9px 12px; }
+      .note-box { padding: 10px 14px; margin: 12px 0; }
+      table { margin: 10px 0 14px 0; font-size: 8.8pt; }
+      th, td { padding: 7px 10px; }
     }
   </style>
 </head>
@@ -542,12 +653,75 @@
       </div>
     </header>
 
-    <div class="content">
+    <!-- ÍNDICE GENERAL ORGANIZADO -->
+    <nav class="toc-section" aria-label="Tabla de Contenido">
+      <div class="toc-title">Índice General · Contenido del Manual</div>
+      <div class="toc-grid">
+        <a class="toc-item" href="#capitulo-1">
+          <span class="toc-num">01</span>
+          <div>
+            <div class="toc-name">Acceso al Sistema (Login y Clave)</div>
+            <div class="toc-sub">Terminal seguro, modalidades de acceso y recuperación OTP.</div>
+          </div>
+        </a>
+        <a class="toc-item" href="#capitulo-2">
+          <span class="toc-num">02</span>
+          <div>
+            <div class="toc-name">Panel Principal (Inicio) y Acciones</div>
+            <div class="toc-sub">Dashboard KPI, Chat, Soporte, Nueva Solicitud, Ficha OP e Impresión QR.</div>
+          </div>
+        </a>
+        <a class="toc-item" href="#capitulo-3">
+          <span class="toc-num">03</span>
+          <div>
+            <div class="toc-name">Bandeja de Solicitudes (6 Etapas)</div>
+            <div class="toc-sub">Pre-Solicitud, Solicitados, Lavandería, Auditoría Calidad y Finalizados.</div>
+          </div>
+        </a>
+        <a class="toc-item" href="#capitulo-4">
+          <span class="toc-num">04</span>
+          <div>
+            <div class="toc-name">Base de Datos Maestra</div>
+            <div class="toc-sub">Sincronización Google Sheets, distribución por área y filtros avanzados.</div>
+          </div>
+        </a>
+        <a class="toc-item" href="#capitulo-5">
+          <span class="toc-num">05</span>
+          <div>
+            <div class="toc-name">Central de Alertas (SLA &gt; 3 Días)</div>
+            <div class="toc-sub">Horario laboral STF, desviaciones por área y escalamiento.</div>
+          </div>
+        </a>
+        <a class="toc-item" href="#capitulo-6">
+          <span class="toc-num">06</span>
+          <div>
+            <div class="toc-name">Línea de Tiempo y Procesos</div>
+            <div class="toc-sub">Lead Time, medición automática en vivo por estación y trazabilidad.</div>
+          </div>
+        </a>
+        <a class="toc-item" href="#capitulo-7">
+          <span class="toc-num">07</span>
+          <div>
+            <div class="toc-name">Métricas e Indicadores (Estadísticas)</div>
+            <div class="toc-sub">Aprobación, Procesado diario, Productividad y Cuellos de Botella.</div>
+          </div>
+        </a>
+        <a class="toc-item" href="#capitulo-8">
+          <span class="toc-num">08</span>
+          <div>
+            <div class="toc-name">Cumplimiento, Cobertura y OTIF</div>
+            <div class="toc-sub">SLA global/activo, estándar dorado OTIF y Radar de OPs en Riesgo.</div>
+          </div>
+        </a>
+      </div>
+    </nav>
+
+    <div class="content page-break-after-toc">
 
       <!-- ================================================================ -->
       <!-- CAPÍTULO 1: ACCESO AL SISTEMA (LOGIN Y RECUPERACIÓN DE CLAVE)    -->
       <!-- ================================================================ -->
-      <section id="capitulo-1">
+      <section id="capitulo-1" class="chapter-section">
         <div class="chapter-header">
           <div class="chapter-kicker">Capítulo 01 · Autenticación y Seguridad</div>
           <h1 class="chapter-title">Acceso al Sistema (Login y Recuperación de Clave)</h1>
@@ -639,7 +813,7 @@
           </tbody>
         </table>
 
-        <h2 class="page-break">1.3. Recuperación de Contraseña (Verificación OTP)</h2>
+        <h2>1.3. Recuperación de Contraseña (Verificación OTP)</h2>
         <p>
           Los perfiles protegidos por contraseña pueden restablecer su clave y desbloquear su cuenta de forma autónoma
           haciendo clic en <strong>¿Olvidaste o perdiste tu contraseña?</strong> desde la pantalla de inicio de sesión.
@@ -690,7 +864,7 @@
       <!-- ================================================================ -->
       <!-- CAPÍTULO 2: PANEL PRINCIPAL (INICIO) Y ACCIONES CLAVE            -->
       <!-- ================================================================ -->
-      <section id="capitulo-2" class="page-break">
+      <section id="capitulo-2" class="chapter-section">
         <div class="chapter-header">
           <div class="chapter-kicker">Capítulo 02 · Centro de Control Operativo</div>
           <h1 class="chapter-title">Panel Principal (Inicio) y Acciones Clave</h1>
@@ -752,7 +926,7 @@
           </div>
         </div>
 
-        <h2 class="page-break">2.2. Chat Corporativo en Tiempo Real</h2>
+        <h2>2.2. Chat Corporativo en Tiempo Real</h2>
         <p>
           Desde el botón verde <strong>CHAT</strong> en la cabecera se abre la red interna de comunicación corporativa de
           STF Group, que permite coordinar novedades entre Planta, Zona Franca, Lavandería Colfactory y Colecciones sin
@@ -793,7 +967,7 @@
           </li>
         </ul>
 
-        <h2 class="page-break">2.3. Terminal de Solicitud de Soporte Técnico</h2>
+        <h2>2.3. Terminal de Solicitud de Soporte Técnico</h2>
         <p>
           El botón amarillo <strong>Solicitud Soporte</strong> (presente tanto en el Login como en la barra superior de
           Inicio) abre el canal directo con la Dirección de Tecnologías de Información y Desarrollo de Software de STF
@@ -817,7 +991,7 @@
           en vivo al equipo de desarrollo.
         </p>
 
-        <h2 class="page-break">2.4. Registro de Nueva Solicitud</h2>
+        <h2>2.4. Registro de Nueva Solicitud</h2>
         <p>
           Al hacer clic en <strong>+ NUEVA SOLICITUD</strong> desde Inicio, se despliega el formulario inteligente de
           creación de colchas textiles, integrado directamente con la hoja oficial de <strong>Google Sheets Monitoreo</strong>.
@@ -860,7 +1034,7 @@
           </li>
         </ol>
 
-        <h2 class="page-break">2.5. Ficha Técnica de OP, Evidencia Fotográfica y Línea de Tiempo</h2>
+        <h2>2.5. Ficha Técnica de OP, Evidencia Fotográfica y Línea de Tiempo</h2>
         <p>
           Al seleccionar cualquier OP desde las tarjetas de Inicio o desde la Bandeja, se abre la <strong>Ficha Técnica</strong>
           con dos pestañas principales: <strong>Ficha Técnica y Datos</strong> y <strong>Línea de Tiempo</strong>.
@@ -923,7 +1097,7 @@
           fecha de creación, tiempo total en planta frente al límite SLA de 3 días y estado actual del proceso.
         </p>
 
-        <h2 class="page-break">2.6. Centro de Impresión de Etiquetas Térmicas (100mm × 100mm)</h2>
+        <h2>2.6. Centro de Impresión de Etiquetas Térmicas (100mm × 100mm)</h2>
         <p>
           Al pulsar <strong>Imprimir Etiqueta</strong> (o inmediatamente después de registrar una nueva solicitud), se
           abre el <strong>Centro de Impresión de Etiquetas</strong> calibrado al formato estándar industrial
@@ -967,7 +1141,7 @@
       <!-- ================================================================ -->
       <!-- CAPÍTULO 3: BANDEJA DE SOLICITUDES Y GESTIÓN POR ETAPAS          -->
       <!-- ================================================================ -->
-      <section id="capitulo-3" class="page-break">
+      <section id="capitulo-3" class="chapter-section">
         <div class="chapter-header">
           <div class="chapter-kicker">Capítulo 03 · Operación y Flujo Textil</div>
           <h1 class="chapter-title">Bandeja de Solicitudes y Gestión por Etapas</h1>
@@ -1014,7 +1188,7 @@
           </div>
         </div>
 
-        <h2 class="page-break">3.2. Etapa 1 (Pre-Solicitud — Atelier ZF) y Etapa 2 (Solicitados)</h2>
+        <h2>3.2. Etapa 1 (Pre-Solicitud — Atelier ZF) y Etapa 2 (Solicitados)</h2>
         <p>
           Las colchas ingresan al flujo por dos puntos de origen según el perfil del operario que las registra:
           <strong>Pre-Solicitud</strong> para muestras originadas en <em>Zona Franca / Atelier</em>, y
@@ -1041,7 +1215,7 @@
           </figcaption>
         </figure>
 
-        <h2 class="page-break">3.3. Etapa 3: Lavandería (Colfactory ZF)</h2>
+        <h2>3.3. Etapa 3: Lavandería (Colfactory ZF)</h2>
         <p>
           En la pestaña <strong>LAVANDERÍA</strong> se visualizan las colchas que se encuentran actualmente en proceso de
           lavado industrial en <strong>Colfactory ZF</strong>. Desde el perfil de Lavandería o Administrador, esta estación
@@ -1059,7 +1233,7 @@
           </figcaption>
         </figure>
 
-        <h2 class="page-break">3.4. Etapa 4: Calidad (Auditoría Final STF)</h2>
+        <h2>3.4. Etapa 4: Calidad (Auditoría Final STF)</h2>
         <p>
           Cuando la colcha retorna de Lavandería, ingresa a la estación <strong>CALIDAD (Laboratorio STF)</strong>. Para
           agilizar la inspección, cada tarjeta habilita directamente el panel integrado <strong>CONTROL DE CALIDAD (STF) ·
@@ -1101,7 +1275,7 @@
           </li>
         </ol>
 
-        <h2 class="page-break">3.5. Etapa 6: Finalizados (Muestras Liberadas)</h2>
+        <h2>3.5. Etapa 6: Finalizados (Muestras Liberadas)</h2>
         <p>
           Una vez liberada por Lavandería (Factory) o Administrador, la OP pasa a la pestaña <strong>FINALIZADOS</strong>.
           En este estado el reloj de retraso SLA se detiene permanentemente y la tarjeta exhibe el veredicto definitivo y
@@ -1128,7 +1302,7 @@
       <!-- ================================================================ -->
       <!-- CAPÍTULO 4: BASE DE DATOS MAESTRA DE TRAZABILIDAD TEXTIL         -->
       <!-- ================================================================ -->
-      <section id="capitulo-4" class="page-break">
+      <section id="capitulo-4" class="chapter-section">
         <div class="chapter-header">
           <div class="chapter-kicker">Capítulo 04 · Repositorio Histórico en Vivo</div>
           <h1 class="chapter-title">Base de Datos Maestra de Trazabilidad Textil</h1>
@@ -1174,7 +1348,7 @@
           </div>
         </div>
 
-        <h2 class="page-break">4.2. Buscador Global y Filtros Combinados por Estado</h2>
+        <h2>4.2. Buscador Global y Filtros Combinados por Estado</h2>
         <p>
           Para auditorías rápidas o localización de lotes específicos, la tabla cuenta con un buscador global (por
           <em>OP, Referencia, Tela, Inspector o Código MT</em>), <strong>9 píldoras de acceso rápido</strong> y selectores
@@ -1202,7 +1376,7 @@
       <!-- ================================================================ -->
       <!-- CAPÍTULO 5: CENTRAL DE ALERTAS DE RETRASO (SLA > 3 DÍAS)         -->
       <!-- ================================================================ -->
-      <section id="capitulo-5" class="page-break">
+      <section id="capitulo-5" class="chapter-section">
         <div class="chapter-header">
           <div class="chapter-kicker">Capítulo 05 · Gestión de Riesgos y Tiempos</div>
           <h1 class="chapter-title">Central de Alertas de Retraso (SLA &gt; 3 Días)</h1>
@@ -1273,7 +1447,7 @@
       <!-- ================================================================ -->
       <!-- CAPÍTULO 6: LÍNEA DE TIEMPO Y EVALUACIÓN DE PROCESOS             -->
       <!-- ================================================================ -->
-      <section id="capitulo-6" class="page-break">
+      <section id="capitulo-6" class="chapter-section">
         <div class="chapter-header">
           <div class="chapter-kicker">Capítulo 06 · Auditoría Cronológica de Planta</div>
           <h1 class="chapter-title">Línea de Tiempo y Evaluación de Procesos</h1>
@@ -1337,7 +1511,7 @@
       <!-- ================================================================ -->
       <!-- CAPÍTULO 7: MÉTRICAS E INDICADORES STF (ESTADÍSTICAS)            -->
       <!-- ================================================================ -->
-      <section id="capitulo-7" class="page-break">
+      <section id="capitulo-7" class="chapter-section">
         <div class="chapter-header">
           <div class="chapter-kicker">Capítulo 07 · Inteligencia de Datos y Analítica</div>
           <h1 class="chapter-title">Métricas e Indicadores STF (Estadísticas)</h1>
@@ -1374,7 +1548,7 @@
           </figcaption>
         </figure>
 
-        <h2 class="page-break">7.2. Procesado por Día (Por Área y por Trabajador)</h2>
+        <h2>7.2. Procesado por Día (Por Área y por Trabajador)</h2>
         <p>
           Anclado en vivo a la hoja <code>01_BASE_DE_DATOS</code> de Google Sheets, este sub-módulo cuantifica con
           precisión cuántas colchas, metros y rollos se procesan en cada jornada laboral, incluyendo una barra de fechas
@@ -1401,7 +1575,7 @@
           </figcaption>
         </figure>
 
-        <h2 class="page-break">7.3. Indicador de Productividad y Tiempos por Área</h2>
+        <h2>7.3. Indicador de Productividad y Tiempos por Área</h2>
         <p>
           Evalúa la eficiencia mensual frente al <strong>Lead Time completo SLA (240 horas hábiles)</strong>, separando
           <strong>Horas Productivas Efectivas</strong>, <strong>Horas de Transporte Inter-Planta</strong> (24h estimadas
@@ -1428,7 +1602,7 @@
           </figcaption>
         </figure>
 
-        <h2 class="page-break">7.4. Efectividad, Rendimiento y Diagnóstico de Cuellos de Botella</h2>
+        <h2>7.4. Efectividad, Rendimiento y Diagnóstico de Cuellos de Botella</h2>
         <p>
           El cuarto sub-módulo realiza la <strong>cronometría de procesos</strong> midiendo horas reales invertidas,
           tiempos muertos y OPs en cola por cada fase, rematando con un <strong>Diagnóstico Operativo Automático</strong>
@@ -1465,7 +1639,7 @@
       <!-- ================================================================ -->
       <!-- CAPÍTULO 8: INDICADOR DE CUMPLIMIENTO, COBERTURA Y OTIF          -->
       <!-- ================================================================ -->
-      <section id="capitulo-8" class="page-break">
+      <section id="capitulo-8" class="chapter-section">
         <div class="chapter-header">
           <div class="chapter-kicker">Capítulo 08 · Eficiencia Operativa y Estándar OTIF</div>
           <h1 class="chapter-title">Indicador de Cumplimiento, Cobertura y OTIF</h1>
@@ -1523,7 +1697,7 @@
           </div>
         </div>
 
-        <h2 class="page-break">8.2. Radar de OPs en Riesgo</h2>
+        <h2>8.2. Radar de OPs en Riesgo</h2>
         <p>
           En la sección inferior del módulo se despliega el <strong>Radar de OPs en Riesgo</strong>, un listado
           priorizado de los lotes activos que superan el límite máximo de 3 días hábiles y afectan directamente el
