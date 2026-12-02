@@ -543,38 +543,34 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-2 sm:p-4 md:p-6 animate-in fade-in duration-300 select-none"
+      className="fixed inset-0 z-50 bg-zinc-950/65 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 animate-in fade-in duration-300 select-none"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-7xl h-[94vh] max-h-[900px] bg-[#090b10]/95 backdrop-blur-2xl border border-white/15 rounded-[26px] sm:rounded-[32px] shadow-[0_30px_90px_rgba(0,0,0,0.95),inset_0_1px_1px_rgba(255,255,255,0.18)] text-white flex flex-col overflow-hidden"
+        className="relative w-full max-w-7xl h-[94vh] max-h-[900px] bg-white border border-zinc-200/90 rounded-[26px] sm:rounded-[32px] shadow-[0_30px_90px_rgba(15,23,42,0.35)] text-zinc-950 flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Tech Laser Accent Line */}
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-85 pointer-events-none" />
-
-        {/* Ambient Glows */}
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+        {/* Top Corporate Accent Line */}
+        <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-amber-500 via-zinc-900 to-emerald-500 pointer-events-none" />
 
         {/* ============================================================ */}
-        {/* HEADER BAR                                                   */}
+        {/* HEADER BAR (MODO CLARO CORPORATIVO)                          */}
         {/* ============================================================ */}
-        <div className="relative z-10 px-4 sm:px-6 py-3.5 border-b border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-3">
+        <div className="relative z-10 px-4 sm:px-6 py-3.5 border-b border-zinc-200 bg-zinc-50/90 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+            <div className="w-10 h-10 rounded-2xl bg-zinc-950 text-amber-400 flex items-center justify-center shrink-0 shadow-sm">
               <BookOpen className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-300">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-700">
                   STF GROUP S.A. · GUÍA INTERACTIVA
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[9px] font-mono font-bold">
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-mono font-bold">
                   <Sparkles className="w-2.5 h-2.5" /> 29 CAPTURAS REALES
                 </span>
               </div>
-              <h2 className="text-sm sm:text-base font-black tracking-wide text-white truncate">
+              <h2 className="text-sm sm:text-base font-black tracking-wide text-zinc-950 truncate">
                 MANUAL DE OPERACIÓN — COLCHAS STF
               </h2>
             </div>
@@ -589,13 +585,13 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar SLA, QR, OTP, rol..."
-                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/[0.06] border border-white/15 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-amber-400/60 transition"
+                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white border border-zinc-300 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 transition"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-900 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -607,8 +603,8 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
               onClick={() => setShowRolesBar((v) => !v)}
               className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0 ${
                 showRolesBar
-                  ? 'bg-amber-400 text-zinc-950 border-amber-300'
-                  : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-amber-200'
+                  ? 'bg-amber-500 text-zinc-950 border-amber-500 shadow-sm'
+                  : 'bg-white hover:bg-zinc-100 border-zinc-300 text-zinc-800'
               }`}
               title="Ver guía rápida de permisos según tu perfil"
             >
@@ -619,7 +615,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
             <a
               href="/MANUAL_DE_USO_STF_COLCHAS.pdf"
               download="MANUAL_DE_USO_STF_COLCHAS.pdf"
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-black flex items-center gap-1.5 transition shrink-0 shadow-md"
+              className="px-3 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-black flex items-center gap-1.5 transition shrink-0 shadow-sm"
               title="Descargar documento oficial en PDF"
             >
               <Download className="w-3.5 h-3.5" />
@@ -630,7 +626,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
               href="/manual.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-zinc-200 text-xs font-bold flex items-center gap-1 transition shrink-0"
+              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-700 text-xs font-bold flex items-center gap-1 transition shrink-0"
               title="Abrir manual completo en una pestaña nueva"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -639,7 +635,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.2] border border-white/20 text-zinc-300 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full bg-zinc-200/80 hover:bg-zinc-300 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition cursor-pointer shrink-0"
               title="Cerrar manual (Esc)"
             >
               <X className="w-4 h-4" />
@@ -651,7 +647,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
         {/* OPTIONAL COLLAPSIBLE ROLE QUICK-GUIDE DRAWER                 */}
         {/* ============================================================ */}
         {showRolesBar && (
-          <div className="relative z-10 px-4 sm:px-6 py-3 bg-amber-950/25 border-b border-amber-500/25 space-y-2.5 animate-in fade-in duration-200">
+          <div className="relative z-10 px-4 sm:px-6 py-3 bg-amber-50/90 border-b border-amber-200 space-y-2.5 animate-in fade-in duration-200">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
               {ROLE_GUIDES.map((role) => (
                 <button
@@ -660,8 +656,8 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
                   onClick={() => setSelectedRoleId(role.id)}
                   className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition cursor-pointer ${
                     selectedRole.id === role.id
-                      ? 'bg-amber-400 text-zinc-950 shadow-sm'
-                      : 'bg-white/[0.06] text-zinc-300 hover:bg-white/[0.12] border border-white/10'
+                      ? 'bg-zinc-950 text-amber-300 shadow-sm'
+                      : 'bg-white text-zinc-700 hover:bg-amber-100 border border-amber-200'
                   }`}
                 >
                   {role.label}
@@ -671,16 +667,16 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
               <div className="space-y-0.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-black text-amber-300">{selectedRole.label}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-zinc-200">IDs: {selectedRole.ids}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">{selectedRole.stage}</span>
+                  <span className="font-black text-zinc-950">{selectedRole.label}</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-zinc-200 text-zinc-700">IDs: {selectedRole.ids}</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">{selectedRole.stage}</span>
                 </div>
-                <p className="text-zinc-300">{selectedRole.summary}</p>
+                <p className="text-zinc-700">{selectedRole.summary}</p>
               </div>
               <div className="flex flex-wrap gap-1.5 shrink-0">
                 {selectedRole.rules.map((r, i) => (
-                  <span key={i} className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-lg bg-black/40 border border-white/10 text-zinc-200">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <span key={i} className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-lg bg-white border border-amber-200 text-zinc-800 font-medium">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
                     {r}
                   </span>
                 ))}
@@ -692,12 +688,12 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
         {/* ============================================================ */}
         {/* MAIN TWO-COLUMN BODY                                         */}
         {/* ============================================================ */}
-        <div className="relative z-10 flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+        <div className="relative z-10 flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden bg-white">
 
           {/* LEFT CHAPTER NAVIGATION (Desktop Sidebar / Mobile Strip) */}
-          <aside className="lg:w-64 xl:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-black/30 flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2.5 sm:p-3 gap-1.5 custom-scroll">
+          <aside className="lg:w-64 xl:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-zinc-200 bg-zinc-50 flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2.5 sm:p-3 gap-1.5 custom-scroll">
             {filteredChapters.length === 0 ? (
-              <div className="p-4 text-xs text-zinc-400 text-center w-full">
+              <div className="p-4 text-xs text-zinc-500 text-center w-full">
                 No se encontraron apartados para "{searchQuery}".
               </div>
             ) : (
@@ -710,22 +706,22 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
                     onClick={() => handleSelectChapter(idx)}
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-left transition cursor-pointer shrink-0 lg:shrink lg:w-full border ${
                       isActive
-                        ? 'bg-white text-zinc-950 border-white shadow-[0_8px_24px_rgba(255,255,255,0.16)]'
-                        : 'bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 border-white/5 hover:border-white/15'
+                        ? 'bg-zinc-950 text-white border-zinc-950 shadow-md'
+                        : 'bg-white hover:bg-zinc-100 text-zinc-700 border-zinc-200/80 hover:border-zinc-300'
                     }`}
                   >
                     <span
                       className={`w-7 h-7 rounded-xl flex items-center justify-center text-[11px] font-mono font-black shrink-0 ${
-                        isActive ? 'bg-zinc-950 text-amber-300' : 'bg-white/10 text-amber-300'
+                        isActive ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-100 text-zinc-800 border border-zinc-200'
                       }`}
                     >
                       {ch.number}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className={`text-xs font-extrabold truncate ${isActive ? 'text-zinc-950' : 'text-white'}`}>
+                      <div className={`text-xs font-extrabold truncate ${isActive ? 'text-white' : 'text-zinc-900'}`}>
                         {ch.shortTitle}
                       </div>
-                      <div className={`text-[10px] font-mono ${isActive ? 'text-zinc-600' : 'text-zinc-400'}`}>
+                      <div className={`text-[10px] font-mono ${isActive ? 'text-zinc-300' : 'text-zinc-500'}`}>
                         {ch.figures.length} {ch.figures.length === 1 ? 'captura' : 'capturas'}
                       </div>
                     </div>
@@ -736,29 +732,29 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
           </aside>
 
           {/* RIGHT INTERACTIVE CONTENT STAGE */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-5 custom-scroll">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-5 bg-white custom-scroll">
             {/* Chapter Header */}
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-amber-300">
+            <div className="space-y-1.5 pb-3 border-b border-zinc-100">
+              <div className="inline-flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-amber-700">
                 {currentChapter.icon}
                 <span>{currentChapter.kicker}</span>
               </div>
-              <h3 className="text-lg sm:text-2xl font-black tracking-tight text-white">
+              <h3 className="text-lg sm:text-2xl font-black tracking-tight text-zinc-950">
                 {currentChapter.title}
               </h3>
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-4xl">
+              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-4xl">
                 {currentChapter.lead}
               </p>
             </div>
 
             {/* Interactive Screenshot Showcase */}
-            <div className="rounded-2xl border border-white/15 bg-black/55 overflow-hidden shadow-xl">
-              <div className="relative bg-[#05070b] flex items-center justify-center min-h-[220px] sm:min-h-[300px] max-h-[380px] overflow-hidden group">
+            <div className="rounded-2xl border border-zinc-200 bg-zinc-50 overflow-hidden shadow-sm">
+              <div className="relative bg-zinc-100 flex items-center justify-center min-h-[220px] sm:min-h-[300px] max-h-[380px] overflow-hidden group p-2">
                 <img
                   src={currentFigure.src}
                   alt={currentFigure.title}
                   onClick={() => setLightboxFigure(currentFigure)}
-                  className="max-h-[380px] w-auto max-w-full object-contain cursor-zoom-in transition duration-300 group-hover:scale-[1.01]"
+                  className="max-h-[364px] w-auto max-w-full object-contain rounded-xl shadow-md border border-zinc-200/80 cursor-zoom-in transition duration-300 group-hover:scale-[1.01]"
                 />
 
                 {/* Prev / Next Image Controls */}
@@ -771,7 +767,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
                           (activeFigureIdx - 1 + currentChapter.figures.length) % currentChapter.figures.length
                         )
                       }
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/75 hover:bg-white hover:text-zinc-950 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-zinc-950 hover:text-white border border-zinc-300 text-zinc-900 flex items-center justify-center transition cursor-pointer shadow-md"
                       title="Captura anterior"
                     >
                       <ChevronLeft className="w-5 h-5" />
@@ -781,7 +777,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
                       onClick={() =>
                         setActiveFigureIdx((activeFigureIdx + 1) % currentChapter.figures.length)
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/75 hover:bg-white hover:text-zinc-950 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-zinc-950 hover:text-white border border-zinc-300 text-zinc-900 flex items-center justify-center transition cursor-pointer shadow-md"
                       title="Siguiente captura"
                     >
                       <ChevronRight className="w-5 h-5" />
@@ -793,7 +789,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
                 <button
                   type="button"
                   onClick={() => setLightboxFigure(currentFigure)}
-                  className="absolute top-3 right-3 px-2.5 py-1.5 rounded-xl bg-black/75 hover:bg-white hover:text-zinc-950 border border-white/20 text-white text-[10px] font-mono font-bold flex items-center gap-1.5 transition cursor-pointer backdrop-blur-md"
+                  className="absolute top-3 right-3 px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-zinc-950 hover:text-white border border-zinc-300 text-zinc-900 text-[10px] font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                   <span>AMPLIAR</span>
@@ -801,14 +797,14 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
               </div>
 
               {/* Caption Bar */}
-              <div className="px-4 py-3 border-t border-white/10 bg-white/[0.03] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="px-4 py-3 border-t border-zinc-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="text-xs">
-                  <span className="font-mono font-black text-amber-300 uppercase mr-2">{currentFigure.tag}</span>
-                  <span className="font-bold text-white">{currentFigure.title}: </span>
-                  <span className="text-zinc-300">{currentFigure.caption}</span>
+                  <span className="font-mono font-black text-amber-700 uppercase mr-2">{currentFigure.tag}</span>
+                  <span className="font-bold text-zinc-950">{currentFigure.title}: </span>
+                  <span className="text-zinc-600">{currentFigure.caption}</span>
                 </div>
                 {currentChapter.figures.length > 1 && (
-                  <span className="text-[10px] font-mono text-zinc-400 shrink-0">
+                  <span className="text-[10px] font-mono font-bold text-zinc-500 shrink-0">
                     {activeFigureIdx + 1} / {currentChapter.figures.length}
                   </span>
                 )}
@@ -816,21 +812,21 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
 
               {/* Thumbnail Strip when chapter has >1 figure */}
               {currentChapter.figures.length > 1 && (
-                <div className="px-3 py-2.5 border-t border-white/10 bg-black/40 flex items-center gap-2 overflow-x-auto custom-scroll">
+                <div className="px-3 py-2.5 border-t border-zinc-200 bg-zinc-50 flex items-center gap-2 overflow-x-auto custom-scroll">
                   {currentChapter.figures.map((fig, idx) => (
                     <button
                       key={fig.tag}
                       type="button"
                       onClick={() => setActiveFigureIdx(idx)}
-                      className={`relative rounded-xl overflow-hidden border-2 transition cursor-pointer shrink-0 w-24 h-14 bg-black ${
+                      className={`relative rounded-xl overflow-hidden border-2 transition cursor-pointer shrink-0 w-24 h-14 bg-zinc-200 ${
                         idx === activeFigureIdx
-                          ? 'border-amber-400 ring-2 ring-amber-400/30 scale-[1.03]'
-                          : 'border-white/15 opacity-65 hover:opacity-100'
+                          ? 'border-zinc-950 ring-2 ring-amber-400/60 scale-[1.03] shadow-sm'
+                          : 'border-zinc-300 opacity-70 hover:opacity-100'
                       }`}
                       title={`${fig.tag} — ${fig.title}`}
                     >
                       <img src={fig.src} alt={fig.tag} className="w-full h-full object-cover" />
-                      <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[8.5px] font-mono font-bold text-white px-1 py-0.5 truncate">
+                      <span className="absolute bottom-0 inset-x-0 bg-zinc-950/80 text-[8.5px] font-mono font-bold text-white px-1 py-0.5 truncate">
                         {fig.tag}
                       </span>
                     </button>
@@ -844,29 +840,29 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
               {currentChapter.highlights.map((h, i) => (
                 <div
                   key={i}
-                  className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1.5"
+                  className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/90 space-y-1.5"
                 >
-                  <div className="flex items-center gap-2 text-xs font-extrabold text-amber-300 uppercase tracking-wide">
-                    <span className="w-5 h-5 rounded-md bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-[10px] font-mono">
+                  <div className="flex items-center gap-2 text-xs font-extrabold text-zinc-950 uppercase tracking-wide">
+                    <span className="w-5 h-5 rounded-md bg-zinc-950 text-amber-400 flex items-center justify-center text-[10px] font-mono font-black">
                       {i + 1}
                     </span>
                     <span>{h.title}</span>
                   </div>
-                  <p className="text-xs text-zinc-300 leading-relaxed">{h.desc}</p>
+                  <p className="text-xs text-zinc-600 leading-relaxed">{h.desc}</p>
                 </div>
               ))}
             </div>
 
             {/* Optional Steps */}
             {currentChapter.steps && currentChapter.steps.length > 0 && (
-              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-300">
+              <div className="p-4 rounded-2xl bg-white border border-zinc-200 space-y-2.5 shadow-2xs">
+                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-800">
                   Flujo Operativo Paso a Paso
                 </div>
                 <ol className="space-y-2">
                   {currentChapter.steps.map((st, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs text-zinc-200">
-                      <span className="w-5 h-5 rounded-full bg-white text-zinc-950 font-mono font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                    <li key={idx} className="flex items-start gap-2.5 text-xs text-zinc-700">
+                      <span className="w-5 h-5 rounded-full bg-zinc-950 text-white font-mono font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                         {idx + 1}
                       </span>
                       <span className="leading-relaxed">{st}</span>
@@ -878,8 +874,8 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
 
             {/* Optional Note */}
             {currentChapter.note && (
-              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-100 flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <span>{currentChapter.note}</span>
               </div>
             )}
@@ -889,24 +885,24 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
         {/* ============================================================ */}
         {/* FOOTER NAVIGATION & PROGRESS BAR                             */}
         {/* ============================================================ */}
-        <div className="relative z-10 px-4 sm:px-6 py-3 border-t border-white/10 bg-black/50 flex items-center justify-between gap-3">
+        <div className="relative z-10 px-4 sm:px-6 py-3 border-t border-zinc-200 bg-zinc-50 flex items-center justify-between gap-3">
           <button
             type="button"
             disabled={activeChapterIdx <= 0}
             onClick={() => handleSelectChapter(Math.max(0, activeChapterIdx - 1))}
-            className="px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.15] border border-white/15 text-xs font-bold text-white flex items-center gap-1.5 transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+            className="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-300 text-xs font-bold text-zinc-800 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ChevronLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Capítulo Anterior</span>
           </button>
 
           <div className="flex-1 max-w-md flex flex-col items-center gap-1">
-            <div className="text-[10px] font-mono text-zinc-400">
+            <div className="text-[10px] font-mono font-bold text-zinc-500">
               CAPÍTULO {currentChapter.number} DE {String(filteredChapters.length).padStart(2, '0')} · {progressPct}%
             </div>
-            <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-zinc-200 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-300"
+                className="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -916,7 +912,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
             type="button"
             disabled={activeChapterIdx >= filteredChapters.length - 1}
             onClick={() => handleSelectChapter(Math.min(filteredChapters.length - 1, activeChapterIdx + 1))}
-            className="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-black flex items-center gap-1.5 transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed shadow-md"
+            className="px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-black flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
           >
             <span className="hidden sm:inline">Siguiente Capítulo</span>
             <ChevronRight className="w-4 h-4" />
@@ -927,7 +923,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
       {/* FULLSCREEN LIGHTBOX ZOOM OVERLAY */}
       {lightboxFigure && (
         <div
-          className="fixed inset-0 z-[60] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[60] bg-zinc-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-200"
           onClick={(e) => {
             e.stopPropagation();
             setLightboxFigure(null);
@@ -936,7 +932,7 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
           <button
             type="button"
             onClick={() => setLightboxFigure(null)}
-            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white hover:text-zinc-950 text-white flex items-center justify-center transition cursor-pointer"
+            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center transition cursor-pointer shadow-lg"
             title="Cerrar vista ampliada (Esc)"
           >
             <X className="w-5 h-5" />
@@ -946,13 +942,13 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
             src={lightboxFigure.src}
             alt={lightboxFigure.title}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[82vh] max-w-[94vw] object-contain rounded-2xl border border-white/15 shadow-2xl"
+            className="max-h-[82vh] max-w-[94vw] object-contain rounded-2xl border border-white/20 shadow-2xl bg-white"
           />
 
-          <div className="mt-4 px-5 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-xs text-white max-w-3xl text-center backdrop-blur-md">
-            <span className="font-mono font-black text-amber-300 mr-2">{lightboxFigure.tag}</span>
-            <span className="font-bold">{lightboxFigure.title}</span>
-            <span className="text-zinc-300"> — {lightboxFigure.caption}</span>
+          <div className="mt-4 px-5 py-2.5 rounded-2xl bg-white text-zinc-900 border border-zinc-200 text-xs max-w-3xl text-center shadow-xl">
+            <span className="font-mono font-black text-amber-700 mr-2">{lightboxFigure.tag}</span>
+            <span className="font-bold text-zinc-950">{lightboxFigure.title}</span>
+            <span className="text-zinc-600"> — {lightboxFigure.caption}</span>
           </div>
         </div>
       )}
