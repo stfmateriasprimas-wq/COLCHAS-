@@ -1270,9 +1270,73 @@
         </div>
       </section>
 
+      <!-- ================================================================ -->
+      <!-- CAPÍTULO 6: LÍNEA DE TIEMPO Y EVALUACIÓN DE PROCESOS             -->
+      <!-- ================================================================ -->
+      <section id="capitulo-6" class="page-break">
+        <div class="chapter-header">
+          <div class="chapter-kicker">Capítulo 06 · Auditoría Cronológica de Planta</div>
+          <h1 class="chapter-title">Línea de Tiempo y Evaluación de Procesos</h1>
+          <p class="chapter-lead">
+            Auditoría cronológica verificada por Orden de Producción (OP) que mide en tiempo real la permanencia en cada
+            estación de trabajo y facilita la detección inmediata de cuellos de botella.
+          </p>
+        </div>
+
+        <h2>6.1. Indicadores Globales y Medición por Estación de Trabajo</h2>
+        <p>
+          La cabecera del módulo resume 4 KPIs de desempeño temporal (<strong>Total OPs</strong>, <strong>Lead Time Promedio</strong>
+          en días y horas hábiles, <strong>OPs en Retraso &gt;3D</strong> y <strong>Cumplimiento SLA 3 Días</strong>).
+          La vista se divide en un selector maestro a la izquierda y el panel de auditoría cronológica a la derecha.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/19_linea_tiempo.png" alt="Línea de Tiempo y Evaluación de Procesos por OP" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 6.1</span>
+            <span>Línea de Tiempo y Evaluación de Procesos: KPIs de ciclo, selector lateral con filtros rápidos y medición automática en vivo por lugar de trabajo.</span>
+          </figcaption>
+        </figure>
+
+        <div class="spec-grid">
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">1</span> Selector Maestro de OP</div>
+            <p>
+              Permite buscar por OP, tela o referencia y filtrar por <em>Todas</em>, <em>Retraso</em>, <em>En Proceso</em>
+              o <em>Finalizadas</em>. Al seleccionar una OP se actualiza de inmediato todo el panel derecho.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">2</span> Resumen Cronológico de la OP</div>
+            <p>
+              Desglosa <strong>Fecha de Creación y Responsable</strong>, <strong>Tiempo Total en Planta</strong> (días y
+              horas laborales), <strong>Estado SLA</strong> (<em>Liberada / Cumplido</em> o retraso), <strong>Rollos Procesados</strong>
+              y acceso directo <em>Ver Ficha Completa &gt;</em>.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">3</span> Medición Automática por Lugar de Trabajo</div>
+            <p>
+              Registra en vivo entrada, salida, permanencia y responsable en las 4 estaciones principales:
+              <strong>1. Tránsito</strong>, <strong>2. Lavandería</strong>, <strong>3. Calidad Lab</strong> (incluyendo
+              dictamen emitido) y <strong>4. Factory / Liberada</strong>.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">4</span> Trazabilidad Integral de Etapas</div>
+            <p>
+              En la parte inferior despliega el progreso detallado de las 6 etapas (<code>6 de 6 Etapas · 100%</code>)
+              con código de color para estados <em>Completado, En Proceso, Pendiente y Retraso</em>.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <footer class="doc-footer">
         <span>STF GROUP S.A. · Manual Oficial del Sistema COLCHAS STF</span>
-        <span>Capítulos 01 – 05 · Acceso, Inicio, Solicitudes, Base de Datos y Alertas</span>
+        <span>Capítulos 01 – 06 · Acceso, Inicio, Solicitudes, Base de Datos, Alertas y Línea de Tiempo</span>
       </footer>
 
     </div>
