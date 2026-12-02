@@ -1334,9 +1334,137 @@
         </div>
       </section>
 
+      <!-- ================================================================ -->
+      <!-- CAPÍTULO 7: MÉTRICAS E INDICADORES STF (ESTADÍSTICAS)            -->
+      <!-- ================================================================ -->
+      <section id="capitulo-7" class="page-break">
+        <div class="chapter-header">
+          <div class="chapter-kicker">Capítulo 07 · Inteligencia de Datos y Analítica</div>
+          <h1 class="chapter-title">Métricas e Indicadores STF (Estadísticas)</h1>
+          <p class="chapter-lead">
+            Suite analítica interactiva en 4 sub-módulos — Tasa de Aprobación, Procesado por Día, Productividad y
+            Efectividad / Cuellos de Botella — diseñada para decisiones técnicas y comités semanales.
+          </p>
+        </div>
+
+        <h2>7.1. Tasa de Aprobación y Detalle de Lotes Rechazados</h2>
+        <p>
+          La primera vista presenta el <strong>Consolidado de Calidad (Enero – Diciembre)</strong> con selector mensual
+          interactivo, indicador circular de conformidad técnica (<strong>Lotes Aprobados</strong> vs.
+          <strong>Lotes Rechazados</strong>) y acceso directo al detalle de cada OP evaluada.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/20_estadisticas_aprobacion.jpg" alt="Estadísticas Tasa de Aprobación e Indicador Central de Dictamen" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 7.1</span>
+            <span>Sub-módulo Tasa de Aprobación: consolidado anual y mensual, indicador central de dictamen y conteo de lotes aprobados vs. rechazados.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/21_estadisticas_rechazados.png" alt="Identificación y Detalle de OPs y Lotes Rechazados" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 7.2</span>
+            <span>Identificación y Detalle de OPs / Lotes Rechazados: código OP, referencia, tela, causa técnica específica, metraje afectado y fecha.</span>
+          </figcaption>
+        </figure>
+
+        <h2 class="page-break">7.2. Procesado por Día (Por Área y por Trabajador)</h2>
+        <p>
+          Anclado en vivo a la hoja <code>01_BASE_DE_DATOS</code> de Google Sheets, este sub-módulo cuantifica con
+          precisión cuántas colchas, metros y rollos se procesan en cada jornada laboral, incluyendo una barra de fechas
+          activas y la tendencia de los <strong>últimos 7 días</strong>.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/22_estadisticas_procesado_dia.jpg" alt="Medición de Procesamiento Diario anclado a Google Sheets" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 7.3</span>
+            <span>Sub-módulo Procesado por Día: selector de fechas detectadas en Sheets, métricas diarias (OPs, Metraje, Rollos, Conformidad) y tendencia de 7 días.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/23_estadisticas_procesado_areas.jpg" alt="Procesado por Área de Trabajo y Detalle Individual por Trabajador" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 7.4</span>
+            <span>Desglose diario por Área Operativa (Calidad ZF, Lavandería, Calidad Lab y Colecciones) y auditoría individual por trabajador/inspector con botón "Ver OPs Procesadas".</span>
+          </figcaption>
+        </figure>
+
+        <h2 class="page-break">7.3. Indicador de Productividad y Tiempos por Área</h2>
+        <p>
+          Evalúa la eficiencia mensual frente al <strong>Lead Time completo SLA (240 horas hábiles)</strong>, separando
+          <strong>Horas Productivas Efectivas</strong>, <strong>Horas de Transporte Inter-Planta</strong> (24h estimadas
+          por traslado externo entre planta y lavandería) y <strong>Tiempos Muertos</strong>.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/24_estadisticas_productividad.jpg" alt="Estudio Estadístico de Productividad y Tiempos por Área" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 7.5</span>
+            <span>Sub-módulo Productividad: parámetros logísticos inter-planta, filtro mensual y KPIs de eficiencia SLA, horas productivas, transporte y tiempos muertos.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/25_estadisticas_productividad_graficos.png" alt="Gráfico mensual de evaluación de parámetros y eficiencia por área operativa" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 7.6</span>
+            <span>Gráfico mensual intercambiable (Eficiencia %, Metraje Mt y Desglose Tiempos h) y comparativa de eficiencia real frente al SLA estipulado en las 4 fases.</span>
+          </figcaption>
+        </figure>
+
+        <h2 class="page-break">7.4. Efectividad, Rendimiento y Diagnóstico de Cuellos de Botella</h2>
+        <p>
+          El cuarto sub-módulo realiza la <strong>cronometría de procesos</strong> midiendo horas reales invertidas,
+          tiempos muertos y OPs en cola por cada fase, rematando con un <strong>Diagnóstico Operativo Automático</strong>
+          que identifica cuellos de botella críticos/moderados y sugiere acciones correctivas concretas.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/26_estadisticas_rendimiento.png" alt="Efectividad por Área según Tiempos de Procesamiento" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 7.7</span>
+            <span>Sub-módulo Efectividad y Rendimiento: cumplimiento SLA de tiempos, tiempo promedio de ciclo, identificación de cuello principal y cronometría por fase.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/27_estadisticas_cuellos_botella.png" alt="Análisis de Cuellos de Botella, Retención de Carga y Acciones Correctivas" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 7.8</span>
+            <span>Diagnóstico Operativo: Análisis de Cuellos de Botella y Retención de Carga con horas muertas por OP, cola retenida y acción correctiva recomendada.</span>
+          </figcaption>
+        </figure>
+
+        <div class="note-box">
+          <strong>Herramientas Exclusivas para Administrador:</strong> Los perfiles de Administrador disponen además en
+          este módulo de la configuración de <strong>Parámetros KPI</strong> y del generador de
+          <strong>Reporte de Comité (PDF / Excel)</strong> listo para reuniones semanales de dirección.
+        </div>
+      </section>
+
       <footer class="doc-footer">
         <span>STF GROUP S.A. · Manual Oficial del Sistema COLCHAS STF</span>
-        <span>Capítulos 01 – 06 · Acceso, Inicio, Solicitudes, Base de Datos, Alertas y Línea de Tiempo</span>
+        <span>Capítulos 01 – 07 · Acceso a Estadísticas</span>
       </footer>
 
     </div>
