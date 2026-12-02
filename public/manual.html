@@ -1125,9 +1125,83 @@
         </div>
       </section>
 
+      <!-- ================================================================ -->
+      <!-- CAPÍTULO 4: BASE DE DATOS MAESTRA DE TRAZABILIDAD TEXTIL         -->
+      <!-- ================================================================ -->
+      <section id="capitulo-4" class="page-break">
+        <div class="chapter-header">
+          <div class="chapter-kicker">Capítulo 04 · Repositorio Histórico en Vivo</div>
+          <h1 class="chapter-title">Base de Datos Maestra de Trazabilidad Textil</h1>
+          <p class="chapter-lead">
+            Consolidado completo en tiempo real de todas las Órdenes de Producción (OPs) procesadas en Planta STF Group
+            y Atelier Zona Franca, sincronizado directamente con Google Sheets (<code>01_BASE_DE_DATOS</code>).
+          </p>
+        </div>
+
+        <h2>4.1. Sincronización, Indicadores y Distribución por Área</h2>
+        <p>
+          La vista de <strong>Base de Datos Maestra</strong> ofrece lectura directa e instantánea desde Google Sheets
+          mediante el botón <strong>Sincronizar BD</strong>. En la parte superior resume 8 indicadores clave
+          (<em>Total BD, En Proceso, Pre-Solicitud, Solicitados, Lavandería, Calidad, Finalizados con desglose
+          Aprobados/Rechazados y OPs Sin Fotos</em>) seguidos del panel interactivo de <strong>Carga y Distribución
+          Operativa por Área</strong>.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/16_base_datos_areas.jpg" alt="Base de Datos Maestra con filtros por Área y tabla completa" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 4.1</span>
+            <span>Base de Datos Maestra: botón Sincronizar BD, distribución de carga por las 4 áreas operativas, filtro desplegable de Áreas y tabla maestra con acciones directas.</span>
+          </figcaption>
+        </figure>
+
+        <div class="spec-grid">
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">1</span> Carga y Distribución por Área</div>
+            <p>
+              Cuatro tarjetas clicables (<em>Calidad ZF / Atelier, Calidad Planta STF, Lavandería Colfactory y Auditoría
+              y Calidad</em>) muestran OPs activas vs. finalizadas y filtran automáticamente la tabla al hacer clic.
+            </p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-title"><span class="spec-num">2</span> Acciones Directas en Fila</div>
+            <p>
+              Cada registro incluye botones operativos para <strong>avanzar la OP de etapa</strong> (ej. <code>A LAVANDERÍA →</code>),
+              abrir su ficha técnica (ícono ojo), imprimir etiqueta 4"×4" y cargar fotografías faltantes desde la columna <code>FOTO</code>.
+            </p>
+          </div>
+        </div>
+
+        <h2 class="page-break">4.2. Buscador Global y Filtros Combinados por Estado</h2>
+        <p>
+          Para auditorías rápidas o localización de lotes específicos, la tabla cuenta con un buscador global (por
+          <em>OP, Referencia, Tela, Inspector o Código MT</em>), <strong>9 píldoras de acceso rápido</strong> y selectores
+          combinables por <strong>Área</strong> y <strong>Estado / Dictamen</strong>.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-img-wrap">
+            <img src="./manual-assets/17_base_datos_estados.jpg" alt="Base de Datos Maestra con filtro por Estados y Sin Fotos" />
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-tag">Figura 4.2</span>
+            <span>Filtros avanzados por Estado y Dictamen (Sin Fotos, Pre-Solicitud, Solicitado, Lavandería, En Calidad, Finalizados, Aprobados y Rechazados).</span>
+          </figcaption>
+        </figure>
+
+        <div class="note-box">
+          <strong>Control de Evidencia Fotográfica y Eliminaciones:</strong> El filtro dedicado <strong>Sin Fotos</strong>
+          permite identificar al instante las OPs pendientes de respaldo visual para completarlas directamente hacia
+          Google Drive. Al final del módulo se conserva además el registro histórico de <strong>OPs Eliminadas</strong>
+          para trazabilidad administrativa.
+        </div>
+      </section>
+
       <footer class="doc-footer">
         <span>STF GROUP S.A. · Manual Oficial del Sistema COLCHAS STF</span>
-        <span>Capítulos 01 – 03 · Acceso, Inicio y Solicitudes</span>
+        <span>Capítulos 01 – 04 · Acceso, Inicio, Solicitudes y Base de Datos</span>
       </footer>
 
     </div>
