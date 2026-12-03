@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   KeyRound
 } from 'lucide-react';
+import { ManualImageZoomViewer } from '../Manual/ManualImageZoomViewer';
 
 interface ManualOperacionModalProps {
   onClose: () => void;
@@ -926,38 +927,11 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
         </div>
       </div>
 
-      {/* FULLSCREEN LIGHTBOX ZOOM OVERLAY */}
-      {lightboxFigure && (
-        <div
-          className="fixed inset-0 z-[60] bg-zinc-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-200"
-          onClick={(e) => {
-            e.stopPropagation();
-            setLightboxFigure(null);
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxFigure(null)}
-            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center transition cursor-pointer shadow-lg"
-            title="Cerrar vista ampliada (Esc)"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
-          <img
-            src={lightboxFigure.src}
-            alt={lightboxFigure.title}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[82vh] max-w-[94vw] object-contain rounded-2xl border border-white/20 shadow-2xl bg-white"
-          />
-
-          <div className="mt-4 px-5 py-2.5 rounded-2xl bg-white text-zinc-900 border border-zinc-200 text-xs max-w-3xl text-center shadow-xl">
-            <span className="font-mono font-black text-amber-700 mr-2">{lightboxFigure.tag}</span>
-            <span className="font-bold text-zinc-950">{lightboxFigure.title}</span>
-            <span className="text-zinc-600"> — {lightboxFigure.caption}</span>
-          </div>
-        </div>
-      )}
+      {/* VISOR 4K ULTRA HD CON ZOOM, ARRASTRE LIBRE Y RESET 1:1 */}
+      <ManualImageZoomViewer
+        image={lightboxFigure}
+        onClose={() => setLightboxFigure(null)}
+      />
     </div>
   );
 };

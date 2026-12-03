@@ -30,6 +30,7 @@ import { UsuarioSTF, isAdminUser, isSoporteUser, isLavanderiaUser } from '../../
 import { SolicitudColcha, KpiMetrics } from '../../types';
 import { ROLE_GUIDES } from '../Auth/ManualOperacionModal';
 import { MANUAL_CHAPTERS_FULL, ManualSubFigure } from '../../data/manualCapitulosData';
+import { ManualImageZoomViewer } from './ManualImageZoomViewer';
 
 interface ManualUsoViewProps {
   currentUser: UsuarioSTF | null;
@@ -500,24 +501,28 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
               ))}
             </div>
 
-            {/* Capturas reales de esta sub-sección */}
+            {/* Capturas reales de esta sub-sección (Ancho completo, máxima resolución, clic para Zoom 4K) */}
             {sub.figures && sub.figures.length > 0 && (
               <div className="space-y-4">
                 {sub.figures.map((fig) => (
                   <div
                     key={fig.tag}
-                    className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800 overflow-hidden bg-zinc-50 dark:bg-zinc-950"
+                    className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-950 shadow-sm hover:shadow-md transition-shadow"
                   >
-                    <div className="relative bg-zinc-100/80 dark:bg-zinc-950 p-3 sm:p-4 flex items-center justify-center group">
+                    <div
+                      onClick={() => setLightboxFigure(fig)}
+                      className="relative w-full bg-zinc-950/5 dark:bg-zinc-950 overflow-hidden cursor-zoom-in group"
+                      title="Clic para abrir en Visor 4K con Zoom y Arrastre Libre"
+                    >
                       <img
                         src={fig.src}
                         alt={fig.title}
-                        onClick={() => setLightboxFigure(fig)}
-                        className="max-h-[460px] w-auto max-w-full object-contain rounded-xl shadow-md border border-zinc-200/90 dark:border-zinc-800 cursor-zoom-in transition duration-300 group-hover:scale-[1.005]"
+                        loading="lazy"
+                        className="w-full h-auto block transition duration-300 group-hover:scale-[1.006]"
                       />
                       {/* Píldora Oscura Flotante Superior Derecha */}
-                      <div className="absolute top-4 right-4 flex items-center gap-1.5 z-10">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/92 text-white text-[11px] font-bold shadow-lg backdrop-blur-md border border-white/10 max-w-[70vw] sm:max-w-md truncate">
+                      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-1.5 z-10">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 text-white text-[11px] font-bold shadow-lg backdrop-blur-md border border-white/15 max-w-[68vw] sm:max-w-md truncate">
                           <Camera className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
                           <span className="truncate">
                             {fig.tag} - {fig.title}
@@ -525,12 +530,23 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
                         </span>
                         <button
                           type="button"
-                          onClick={() => setLightboxFigure(fig)}
-                          className="p-2 rounded-xl bg-slate-900/92 hover:bg-indigo-600 text-white shadow-lg border border-white/10 transition cursor-pointer"
-                          title="Ampliar imagen en pantalla completa"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setLightboxFigure(fig);
+                          }}
+                          className="p-2 rounded-xl bg-slate-900/90 hover:bg-indigo-600 text-white shadow-lg border border-white/15 transition cursor-pointer"
+                          title="Abrir Visor 4K con Zoom y Arrastre"
                         >
                           <Maximize2 className="w-3.5 h-3.5" />
                         </button>
+                      </div>
+
+                      {/* Indicador sutil al pasar el cursor */}
+                      <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/85 text-white text-[10.5px] font-semibold backdrop-blur-md border border-white/15 shadow-md">
+                          <Maximize2 className="w-3 h-3 text-sky-400" />
+                          <span>Clic para hacer Zoom</span>
+                        </span>
                       </div>
                     </div>
                     <div className="px-4 py-3 border-t border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#0c1017] text-xs">
@@ -674,35 +690,11 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
         </button>
       </div>
 
-      {/* LIGHTBOX FULLSCREEN */}
-      {lightboxFigure && (
-        <div
-          className="fixed inset-0 z-[70] bg-zinc-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-200"
-          onClick={() => setLightboxFigure(null)}
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxFigure(null)}
-            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center transition cursor-pointer shadow-lg"
-            title="Cerrar vista ampliada (Esc)"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
-          <img
-            src={lightboxFigure.src}
-            alt={lightboxFigure.title}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[82vh] max-w-[94vw] object-contain rounded-2xl border border-white/20 shadow-2xl bg-white"
-          />
-
-          <div className="mt-4 px-5 py-2.5 rounded-2xl bg-white text-zinc-900 border border-zinc-200 text-xs max-w-3xl text-center shadow-xl">
-            <span className="font-mono font-black text-indigo-600 mr-2">{lightboxFigure.tag}</span>
-            <span className="font-bold text-zinc-950">{lightboxFigure.title}</span>
-            <span className="text-zinc-600"> — {lightboxFigure.caption}</span>
-          </div>
-        </div>
-      )}
+      {/* VISOR 4K ULTRA HD CON ZOOM, ARRASTRE LIBRE Y RESET 1:1 */}
+      <ManualImageZoomViewer
+        image={lightboxFigure}
+        onClose={() => setLightboxFigure(null)}
+      />
     </div>
   );
 };
