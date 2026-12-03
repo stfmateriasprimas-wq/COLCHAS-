@@ -403,239 +403,300 @@ export const BandejaView: React.FC<BandejaViewProps> = ({
 
       </div>
 
-      {/* 3. ROW OF STAGE FILTER CARDS (8 COLUMNAS SI ES CALIDAD/COLFACTORY, 7 PARA OTROS PERFILES) */}
-      <div className={`grid grid-cols-2 sm:grid-cols-4 ${showEvaluado ? 'lg:grid-cols-8' : 'lg:grid-cols-7'} gap-2 sm:gap-2.5`}>
-        
-        {/* 1. Total Histórico */}
-        <div
-          onClick={() => setSelectedStage('ALL')}
-          className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer bg-white dark:bg-[#12161f] text-zinc-950 dark:text-white ${
-            selectedStage === 'ALL'
-              ? 'border-2 border-zinc-900 dark:border-zinc-300 shadow-[0_4px_20px_rgba(0,0,0,0.15)] dark:shadow-[0_0_20px_rgba(255,255,255,0.25)] ring-1 ring-zinc-900/20 dark:ring-zinc-300/40'
-              : 'border border-zinc-200/90 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-xl'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-black text-zinc-900 dark:text-white block tracking-wider">TOTAL</span>
-              <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold uppercase block tracking-tight">HISTÓRICO</span>
-            </div>
-            <div className="w-7 h-7 rounded-full bg-indigo-50 border border-indigo-200 dark:bg-indigo-950/80 dark:border-indigo-500/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-xs">
-              <BarChart3 className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-1">
-            <span className="text-2xl font-black font-mono text-zinc-950 dark:text-white">{metrics.totalHistorico}</span>
-            <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">OP</span>
-          </div>
-        </div>
+      {/* 3. ROW OF STAGE FILTER CARDS (GLASS BENTO TECH · MODO CLARO FUTURISTA) */}
+      {(() => {
+        const totalBase = Math.max(metrics.totalHistorico, 1);
+        const activeBase = Math.max(metrics.totalEnProceso, 1);
+        const pct = (val: number, base: number) =>
+          Math.min(100, Math.max(val > 0 ? 4 : 0, Math.round((val / base) * 100)));
 
-        {/* 2. Total en Proceso */}
-        <div
-          onClick={() => setSelectedStage('EN_PROCESO')}
-          className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer bg-white dark:bg-[#12161f] text-zinc-950 dark:text-white ${
-            selectedStage === 'EN_PROCESO'
-              ? 'border-2 border-amber-500 shadow-[0_4px_20px_rgba(245,158,11,0.25)] dark:shadow-[0_0_20px_rgba(245,158,11,0.35)] ring-1 ring-amber-500/40'
-              : 'border border-zinc-200/90 dark:border-zinc-700 hover:border-amber-500/50 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-xl'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-black text-zinc-900 dark:text-white block tracking-wider">TOTAL EN PROCESO</span>
-              <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold uppercase block tracking-tight">FLUJO ACTIVO</span>
-            </div>
-            <div className="w-7 h-7 rounded-full bg-amber-50 border border-amber-200 dark:bg-amber-950/80 dark:border-amber-500/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-xs">
-              <Zap className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-1">
-            <span className="text-2xl font-black font-mono text-zinc-950 dark:text-white">{metrics.totalEnProceso}</span>
-            <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">OP</span>
-          </div>
-        </div>
+        const stageCards: Array<{
+          key: 'ALL' | 'EN_PROCESO' | SectorType;
+          label: string;
+          subtitle: string;
+          value: number;
+          sharePct: number;
+          delays?: number;
+          badgeText?: string;
+          liveDot?: boolean;
+          icon: React.ReactNode;
+          accentTop: string;
+          auraBg: string;
+          labelColor: string;
+          subtitleColor: string;
+          iconBox: string;
+          barGradient: string;
+          activeClass: string;
+          hoverClass: string;
+          badgeStyle: string;
+          cardTint?: string;
+        }> = [
+          {
+            key: 'ALL',
+            label: 'TOTAL',
+            subtitle: 'HISTÓRICO',
+            value: metrics.totalHistorico,
+            sharePct: 100,
+            icon: <BarChart3 className="w-3.5 h-3.5" />,
+            accentTop: 'from-slate-400 via-indigo-400 to-slate-300',
+            auraBg: 'bg-indigo-400/25',
+            labelColor: 'text-slate-600 dark:text-slate-300',
+            subtitleColor: 'text-slate-500 dark:text-slate-400',
+            iconBox: 'bg-slate-100/90 text-slate-700 border-slate-200/90 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700',
+            barGradient: 'from-slate-500 to-indigo-500',
+            activeClass: 'border-indigo-500 ring-2 ring-indigo-500/20 shadow-[0_12px_28px_-8px_rgba(99,102,241,0.28)] dark:border-indigo-400 dark:ring-indigo-400/25',
+            hoverClass: 'hover:border-indigo-300 dark:hover:border-indigo-500/60 hover:shadow-[0_12px_28px_-10px_rgba(99,102,241,0.22)]',
+            badgeStyle: 'bg-slate-100 text-slate-600 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+          },
+          {
+            key: 'EN_PROCESO',
+            label: 'EN PROCESO',
+            subtitle: 'FLUJO ACTIVO',
+            value: metrics.totalEnProceso,
+            sharePct: pct(metrics.totalEnProceso, totalBase),
+            liveDot: true,
+            icon: <Zap className="w-3.5 h-3.5" />,
+            accentTop: 'from-amber-400 via-orange-400 to-amber-300',
+            auraBg: 'bg-amber-400/30',
+            labelColor: 'text-amber-700 dark:text-amber-400',
+            subtitleColor: 'text-amber-600 dark:text-amber-400',
+            iconBox: 'bg-amber-50/90 text-amber-600 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/70',
+            barGradient: 'from-amber-400 to-orange-500',
+            activeClass: 'border-amber-500 ring-2 ring-amber-500/25 shadow-[0_12px_28px_-8px_rgba(245,158,11,0.32)] dark:border-amber-400 dark:ring-amber-400/30',
+            hoverClass: 'hover:border-amber-400/80 dark:hover:border-amber-400/70 hover:shadow-[0_12px_28px_-10px_rgba(245,158,11,0.26)]',
+            badgeStyle: 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800'
+          },
+          {
+            key: 'PRE_SOLICITUD',
+            label: 'PRE-SOLICITUD',
+            subtitle: 'ATELIER ZF',
+            value: metrics.preSolicitud,
+            sharePct: pct(metrics.preSolicitud, activeBase),
+            delays: delaysPreSol,
+            badgeText: 'ZF ATELIER',
+            icon: <Clock className="w-3.5 h-3.5" />,
+            accentTop: 'from-cyan-400 via-sky-400 to-cyan-300',
+            auraBg: 'bg-cyan-400/30',
+            labelColor: 'text-cyan-700 dark:text-cyan-400',
+            subtitleColor: 'text-slate-500 dark:text-slate-400',
+            iconBox: 'bg-cyan-50/90 text-cyan-600 border-cyan-200/80 dark:bg-cyan-950/60 dark:text-cyan-400 dark:border-cyan-800/70',
+            barGradient: 'from-cyan-400 to-sky-500',
+            activeClass: 'border-cyan-500 ring-2 ring-cyan-500/25 shadow-[0_12px_28px_-8px_rgba(6,182,212,0.30)] dark:border-cyan-400 dark:ring-cyan-400/30',
+            hoverClass: 'hover:border-cyan-400/80 dark:hover:border-cyan-400/70 hover:shadow-[0_12px_28px_-10px_rgba(6,182,212,0.25)]',
+            badgeStyle: 'bg-cyan-50/90 text-cyan-700 border-cyan-200/80 dark:bg-cyan-950/70 dark:text-cyan-300 dark:border-cyan-800'
+          },
+          {
+            key: 'SOLICITADO',
+            label: 'SOLICITADOS',
+            subtitle: 'POR DESPACHAR',
+            value: metrics.solicitados,
+            sharePct: pct(metrics.solicitados, activeBase),
+            delays: delaysSol,
+            badgeText: 'DESPACHO',
+            icon: <Send className="w-3.5 h-3.5" />,
+            accentTop: 'from-orange-400 via-amber-400 to-yellow-300',
+            auraBg: 'bg-orange-400/25',
+            labelColor: 'text-orange-600 dark:text-amber-400',
+            subtitleColor: 'text-slate-500 dark:text-slate-400',
+            iconBox: 'bg-orange-50/90 text-orange-600 border-orange-200/80 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/70',
+            barGradient: 'from-orange-400 to-amber-500',
+            activeClass: 'border-orange-500 ring-2 ring-orange-500/25 shadow-[0_12px_28px_-8px_rgba(249,115,22,0.30)] dark:border-amber-400 dark:ring-amber-400/30',
+            hoverClass: 'hover:border-orange-400/80 dark:hover:border-amber-400/70 hover:shadow-[0_12px_28px_-10px_rgba(249,115,22,0.25)]',
+            badgeStyle: 'bg-orange-50/90 text-orange-700 border-orange-200/80 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800'
+          },
+          {
+            key: 'LAVANDERIA',
+            label: 'LAVANDERÍA',
+            subtitle: 'EN LAVADO',
+            value: metrics.lavanderia,
+            sharePct: pct(metrics.lavanderia, activeBase),
+            delays: delaysLav,
+            badgeText: 'PLANTA',
+            icon: <Droplets className="w-3.5 h-3.5" />,
+            accentTop: 'from-sky-400 via-blue-500 to-sky-300',
+            auraBg: 'bg-sky-400/30',
+            labelColor: 'text-sky-700 dark:text-sky-400',
+            subtitleColor: 'text-slate-500 dark:text-slate-400',
+            iconBox: 'bg-sky-50/90 text-sky-600 border-sky-200/80 dark:bg-sky-950/60 dark:text-sky-400 dark:border-sky-800/70',
+            barGradient: 'from-sky-400 to-blue-500',
+            activeClass: 'border-sky-500 ring-2 ring-sky-500/25 shadow-[0_12px_28px_-8px_rgba(14,165,233,0.30)] dark:border-sky-400 dark:ring-sky-400/30',
+            hoverClass: 'hover:border-sky-400/80 dark:hover:border-sky-400/70 hover:shadow-[0_12px_28px_-10px_rgba(14,165,233,0.25)]',
+            badgeStyle: 'bg-sky-50/90 text-sky-700 border-sky-200/80 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800'
+          },
+          {
+            key: 'CALIDAD',
+            label: 'CALIDAD',
+            subtitle: 'EN AUDITORÍA',
+            value: metrics.calidad,
+            sharePct: pct(metrics.calidad, activeBase),
+            delays: delaysCal,
+            badgeText: 'LAB STF',
+            icon: <Microscope className="w-3.5 h-3.5" />,
+            accentTop: 'from-violet-500 via-purple-500 to-fuchsia-400',
+            auraBg: 'bg-purple-400/25',
+            labelColor: 'text-purple-700 dark:text-purple-400',
+            subtitleColor: 'text-slate-500 dark:text-slate-400',
+            iconBox: 'bg-purple-50/90 text-purple-600 border-purple-200/80 dark:bg-purple-950/60 dark:text-purple-400 dark:border-purple-800/70',
+            barGradient: 'from-violet-500 to-purple-500',
+            activeClass: 'border-purple-500 ring-2 ring-purple-500/25 shadow-[0_12px_28px_-8px_rgba(168,85,247,0.30)] dark:border-purple-400 dark:ring-purple-400/30',
+            hoverClass: 'hover:border-purple-400/80 dark:hover:border-purple-400/70 hover:shadow-[0_12px_28px_-10px_rgba(168,85,247,0.25)]',
+            badgeStyle: 'bg-purple-50/90 text-purple-700 border-purple-200/80 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800'
+          },
+          ...(showEvaluado
+            ? [
+                {
+                  key: 'EVALUADO' as const,
+                  label: 'EVALUADO',
+                  subtitle: 'COLFACTORY',
+                  value: metrics.evaluado || 0,
+                  sharePct: pct(metrics.evaluado || 0, activeBase),
+                  delays: delaysEval,
+                  badgeText: 'FACTORY',
+                  icon: <ClipboardCheck className="w-3.5 h-3.5" />,
+                  accentTop: 'from-teal-400 via-emerald-400 to-cyan-300',
+                  auraBg: 'bg-teal-400/25',
+                  labelColor: 'text-teal-700 dark:text-teal-400',
+                  subtitleColor: 'text-slate-500 dark:text-slate-400',
+                  iconBox: 'bg-teal-50/90 text-teal-600 border-teal-200/80 dark:bg-teal-950/60 dark:text-teal-400 dark:border-teal-800/70',
+                  barGradient: 'from-teal-400 to-emerald-500',
+                  activeClass: 'border-teal-500 ring-2 ring-teal-500/25 shadow-[0_12px_28px_-8px_rgba(20,184,166,0.30)] dark:border-teal-400 dark:ring-teal-400/30',
+                  hoverClass: 'hover:border-teal-400/80 dark:hover:border-teal-400/70 hover:shadow-[0_12px_28px_-10px_rgba(20,184,166,0.25)]',
+                  badgeStyle: 'bg-teal-50/90 text-teal-700 border-teal-200/80 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800'
+                }
+              ]
+            : []),
+          {
+            key: 'FINALIZADO',
+            label: 'FINALIZADOS',
+            subtitle: 'LIBERADAS',
+            value: metrics.finalizados,
+            sharePct: pct(metrics.finalizados, totalBase),
+            badgeText: 'CONFORME',
+            icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+            accentTop: 'from-emerald-400 via-teal-400 to-emerald-500',
+            auraBg: 'bg-emerald-400/30',
+            labelColor: 'text-emerald-700 dark:text-emerald-400',
+            subtitleColor: 'text-emerald-600 dark:text-emerald-400',
+            iconBox: 'bg-emerald-50/95 text-emerald-600 border-emerald-200/90 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/70',
+            barGradient: 'from-emerald-400 to-teal-500',
+            activeClass: 'border-emerald-500 ring-2 ring-emerald-500/25 shadow-[0_12px_28px_-8px_rgba(16,185,129,0.32)] dark:border-emerald-400 dark:ring-emerald-400/30',
+            hoverClass: 'hover:border-emerald-400 dark:hover:border-emerald-400 hover:shadow-[0_12px_28px_-10px_rgba(16,185,129,0.28)]',
+            badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200/90 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800',
+            cardTint: 'bg-gradient-to-b from-white via-emerald-50/25 to-emerald-50/45 border-emerald-200/90 dark:from-[#0c1412] dark:via-[#0c1017] dark:to-[#0a0f0e] dark:border-emerald-500/40'
+          }
+        ];
 
-        {/* 3. Pre-Solicitud (Atelier ZF) */}
-        <div
-          onClick={() => setSelectedStage('PRE_SOLICITUD')}
-          className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer bg-white dark:bg-[#12161f] text-zinc-950 dark:text-white ${
-            selectedStage === 'PRE_SOLICITUD'
-              ? 'border-2 border-cyan-500 dark:border-cyan-400 shadow-[0_4px_20px_rgba(6,182,212,0.25)] dark:shadow-[0_0_20px_rgba(34,211,238,0.35)] ring-1 ring-cyan-400/50'
-              : 'border border-zinc-200/90 dark:border-zinc-700 hover:border-cyan-400/50 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-xl'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-black text-zinc-900 dark:text-white block tracking-wider">PRE-SOLICITUD</span>
-              <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold uppercase block tracking-tight">ATELIER ZF</span>
-            </div>
-            <div className="w-7 h-7 rounded-full bg-cyan-50 border border-cyan-200 dark:bg-cyan-950/80 dark:border-cyan-500/50 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shadow-xs">
-              <Clock className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black font-mono text-zinc-950 dark:text-white">{metrics.preSolicitud}</span>
-              <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">OP</span>
-            </div>
-            {delaysPreSol > 0 && (
-              <span className="text-[9.5px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/90 dark:text-rose-300 dark:border-rose-800 px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1 shadow-xs">
-                <span>🚨 {delaysPreSol} &gt;3D</span>
-              </span>
-            )}
-          </div>
-        </div>
+        return (
+          <div className={`grid grid-cols-2 sm:grid-cols-4 ${showEvaluado ? 'lg:grid-cols-8' : 'lg:grid-cols-7'} gap-2 sm:gap-2.5`}>
+            {stageCards.map((card) => {
+              const isSelected = selectedStage === card.key;
+              const hasDelays = Boolean(card.delays && card.delays > 0);
+              return (
+                <button
+                  key={card.key}
+                  type="button"
+                  onClick={() => setSelectedStage(card.key)}
+                  className={`relative overflow-hidden text-left rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer group transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.985] border ${
+                    card.cardTint
+                      ? card.cardTint
+                      : 'bg-gradient-to-b from-white via-white to-slate-50/90 border-slate-200/85 dark:from-[#0f141f] dark:via-[#0c1017] dark:to-[#090d14] dark:border-zinc-800/90'
+                  } ${
+                    isSelected
+                      ? `${card.activeClass} -translate-y-0.5`
+                      : `shadow-[0_2px_12px_rgba(15,23,42,0.045),0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)] ${card.hoverClass}`
+                  }`}
+                >
+                  {/* Barra luminosa superior */}
+                  <div
+                    className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r ${card.accentTop} transition-opacity duration-300 ${
+                      isSelected ? 'opacity-100' : 'opacity-65 group-hover:opacity-100'
+                    }`}
+                  />
 
-        {/* 4. Solicitados (Por Despachar) */}
-        <div
-          onClick={() => setSelectedStage('SOLICITADO')}
-          className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer bg-white dark:bg-[#12161f] text-zinc-950 dark:text-white ${
-            selectedStage === 'SOLICITADO'
-              ? 'border-2 border-amber-500 shadow-[0_4px_22px_rgba(245,158,11,0.3)] dark:shadow-[0_0_22px_rgba(245,158,11,0.4)] ring-1 ring-amber-500/50'
-              : 'border border-zinc-200/90 dark:border-zinc-700 hover:border-amber-500/50 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-xl'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-black text-zinc-900 dark:text-white block tracking-wider">SOLICITADOS</span>
-              <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold uppercase block tracking-tight">POR DESPACHAR</span>
-            </div>
-            <div className="w-7 h-7 rounded-full bg-amber-50 border border-amber-200 dark:bg-amber-950/80 dark:border-amber-500/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-xs">
-              <Send className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black font-mono text-zinc-950 dark:text-white">{metrics.solicitados}</span>
-              <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">OP</span>
-            </div>
-            {delaysSol > 0 && (
-              <span className="text-[9.5px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/90 dark:text-rose-300 dark:border-rose-800 px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1 shadow-xs">
-                <span>🚨 {delaysSol} &gt;3D</span>
-              </span>
-            )}
-          </div>
-        </div>
+                  {/* Halo radial suave */}
+                  <div
+                    className={`pointer-events-none absolute -top-9 -right-9 w-24 h-24 rounded-full blur-2xl ${card.auraBg} transition-all duration-500 ${
+                      isSelected ? 'opacity-85 scale-110' : 'opacity-40 group-hover:opacity-75 group-hover:scale-110'
+                    }`}
+                  />
 
-        {/* 5. Lavandería (En Lavado) */}
-        <div
-          onClick={() => setSelectedStage('LAVANDERIA')}
-          className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer bg-white dark:bg-[#12161f] text-zinc-950 dark:text-white ${
-            selectedStage === 'LAVANDERIA'
-              ? 'border-2 border-sky-500 dark:border-sky-400 shadow-[0_4px_20px_rgba(14,165,233,0.25)] dark:shadow-[0_0_20px_rgba(56,189,248,0.35)] ring-1 ring-sky-400/50'
-              : 'border border-zinc-200/90 dark:border-zinc-700 hover:border-sky-400/50 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-xl'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-black text-zinc-900 dark:text-white block tracking-wider">LAVANDERÍA</span>
-              <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold uppercase block tracking-tight">EN LAVADO</span>
-            </div>
-            <div className="w-7 h-7 rounded-full bg-sky-50 border border-sky-200 dark:bg-sky-950/80 dark:border-sky-500/50 flex items-center justify-center text-sky-600 dark:text-sky-400 shadow-xs">
-              <Droplets className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black font-mono text-zinc-950 dark:text-white">{metrics.lavanderia}</span>
-              <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">OP</span>
-            </div>
-            {delaysLav > 0 && (
-              <span className="text-[9.5px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/90 dark:text-rose-300 dark:border-rose-800 px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1 shadow-xs">
-                <span>🚨 {delaysLav} &gt;3D</span>
-              </span>
-            )}
-          </div>
-        </div>
+                  {/* Cabecera: Etiqueta + Cápsula de ícono */}
+                  <div className="relative z-10 flex items-center justify-between gap-1.5 w-full">
+                    <span
+                      style={{ fontFamily: 'var(--font-sans)' }}
+                      className={`text-[10px] font-extrabold uppercase tracking-[0.07em] leading-tight truncate ${card.labelColor}`}
+                    >
+                      {card.label}
+                    </span>
+                    <span
+                      className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs transition-transform duration-300 ${
+                        isSelected ? 'scale-105' : 'group-hover:scale-110'
+                      } ${card.iconBox}`}
+                    >
+                      {card.icon}
+                    </span>
+                  </div>
 
-        {/* 6. Calidad (En Auditoría) */}
-        <div
-          onClick={() => setSelectedStage('CALIDAD')}
-          className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer bg-white dark:bg-[#12161f] text-zinc-950 dark:text-white ${
-            selectedStage === 'CALIDAD'
-              ? 'border-2 border-purple-500 shadow-[0_4px_20px_rgba(168,85,247,0.25)] dark:shadow-[0_0_20px_rgba(168,85,247,0.35)] ring-1 ring-purple-500/50'
-              : 'border border-zinc-200/90 dark:border-zinc-700 hover:border-purple-500/50 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-xl'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-black text-zinc-900 dark:text-white block tracking-wider">CALIDAD</span>
-              <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold uppercase block tracking-tight">EN AUDITORÍA</span>
-            </div>
-            <div className="w-7 h-7 rounded-full bg-purple-50 border border-purple-200 dark:bg-purple-950/80 dark:border-purple-500/50 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-xs">
-              <Microscope className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black font-mono text-zinc-950 dark:text-white">{metrics.calidad}</span>
-              <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">OP</span>
-            </div>
-            {delaysCal > 0 && (
-              <span className="text-[9.5px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/90 dark:text-rose-300 dark:border-rose-800 px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1 shadow-xs">
-                <span>🚨 {delaysCal} &gt;3D</span>
-              </span>
-            )}
-          </div>
-        </div>
+                  {/* Cuerpo: Cifra protagonista + Píldora de estado / alerta SLA */}
+                  <div className="relative z-10 mt-3.5 flex items-end justify-between gap-1.5 w-full">
+                    <div className="flex items-baseline gap-1 min-w-0">
+                      <span
+                        style={{ fontFamily: 'var(--font-sans)' }}
+                        className="text-[26px] xl:text-[28px] leading-none font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white"
+                      >
+                        {card.value}
+                      </span>
+                      <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                        OP
+                      </span>
+                    </div>
 
-        {/* 7. Evaluado y Enviado (Exclusivo Calidad / Colfactory / Admin) */}
-        {showEvaluado && (
-          <div
-            onClick={() => setSelectedStage('EVALUADO')}
-            className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer bg-white dark:bg-[#12161f] text-zinc-950 dark:text-white ${
-              selectedStage === 'EVALUADO'
-                ? 'border-2 border-teal-500 shadow-[0_4px_20px_rgba(20,184,166,0.25)] dark:shadow-[0_0_20px_rgba(20,184,166,0.35)] ring-1 ring-teal-500/50'
-                : 'border border-zinc-200/90 dark:border-zinc-700 hover:border-teal-500/50 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-xl'
-            }`}
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-black text-zinc-900 dark:text-white block tracking-wider">EVALUADO Y ENVIADO</span>
-                <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold uppercase block tracking-tight">COLFACTORY</span>
-              </div>
-              <div className="w-7 h-7 rounded-full bg-teal-50 border border-teal-200 dark:bg-teal-950/80 dark:border-teal-500/50 flex items-center justify-center text-teal-600 dark:text-teal-400 shadow-xs">
-                <ClipboardCheck className="w-3.5 h-3.5" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline justify-between">
-              <div className="flex items-baseline gap-1">
-                <span className="text-2xl font-black font-mono text-zinc-950 dark:text-white">{metrics.evaluado || 0}</span>
-                <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">OP</span>
-              </div>
-              {delaysEval > 0 && (
-                <span className="text-[9.5px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/90 dark:text-rose-300 dark:border-rose-800 px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1 shadow-xs">
-                  <span>🚨 {delaysEval} &gt;3D</span>
-                </span>
-              )}
-            </div>
-          </div>
-        )}
+                    {hasDelays ? (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-50/95 text-rose-600 border border-rose-200/90 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800/80 text-[8.5px] font-extrabold tabular-nums shrink-0 shadow-2xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                        <span>{card.delays} &gt;3D</span>
+                      </span>
+                    ) : card.badgeText ? (
+                      <span
+                        className={`inline-flex items-center px-1.5 py-0.5 rounded-full border text-[8.5px] font-bold uppercase tracking-wider shrink-0 ${card.badgeStyle}`}
+                      >
+                        {card.badgeText}
+                      </span>
+                    ) : null}
+                  </div>
 
-        {/* 8. Finalizados (Liberadas) */}
-        <div
-          onClick={() => setSelectedStage('FINALIZADO')}
-          className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer bg-white dark:bg-[#12161f] text-zinc-950 dark:text-white ${
-            selectedStage === 'FINALIZADO'
-              ? 'border-2 border-emerald-500 shadow-[0_4px_20px_rgba(16,185,129,0.25)] dark:shadow-[0_0_20px_rgba(16,185,129,0.35)] ring-1 ring-emerald-500/50'
-              : 'border border-zinc-200/90 dark:border-zinc-700 hover:border-emerald-500/50 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-xl'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-black text-zinc-900 dark:text-white block tracking-wider">FINALIZADOS</span>
-              <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold uppercase block tracking-tight">LIBERADAS</span>
-            </div>
-            <div className="w-7 h-7 rounded-full bg-emerald-50 border border-emerald-200 dark:bg-emerald-950/80 dark:border-emerald-500/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-xs">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-            </div>
+                  {/* Pie: Micro-barra de telemetría + Subtítulo y porcentaje */}
+                  <div className="relative z-10 mt-3 pt-2.5 border-t border-slate-100/90 dark:border-zinc-800/70 w-full space-y-1.5">
+                    <div className="h-1 w-full rounded-full bg-slate-100 dark:bg-zinc-800/90 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full bg-gradient-to-r ${card.barGradient} transition-all duration-700 ease-out`}
+                        style={{ width: `${card.sharePct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[8.5px] font-bold uppercase tracking-[0.06em] truncate ${card.subtitleColor}`}
+                      >
+                        {(card.liveDot || isSelected) && (
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full animate-pulse shrink-0 ${
+                              card.liveDot ? 'bg-amber-500' : 'bg-current'
+                            }`}
+                          />
+                        )}
+                        <span className="truncate">{card.subtitle}</span>
+                      </span>
+                      <span className="text-[8.5px] font-bold tabular-nums text-slate-400 dark:text-zinc-500 shrink-0">
+                        {card.sharePct}%
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
-          <div className="mt-3 flex items-baseline gap-1">
-            <span className="text-2xl font-black font-mono text-zinc-950 dark:text-white">{metrics.finalizados}</span>
-            <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">OP</span>
-          </div>
-        </div>
-
-      </div>
+        );
+      })()}
 
       {/* 4. OP CARDS LIST */}
       <div className="space-y-4">
