@@ -34,7 +34,7 @@ import {
   LockoutStatus
 } from '../../services/securityAuthService';
 import { RecuperarPasswordModal } from './RecuperarPasswordModal';
-import { ManualOperacionModal } from './ManualOperacionModal';
+import { ManualUsoView } from '../Manual/ManualUsoView';
 import { auditService } from '../../services/auditService';
 import { STFLogo } from '../Common/STFLogo';
 import { stopIntroSoundImmediately, allowReplayIntroSound } from '../Common/SplashScreen';
@@ -814,9 +814,42 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onRepl
         />
       )}
 
-      {/* MODAL: MANUAL DE OPERACIÓN INTERACTIVO (ACCESO PREVIO AL LOGIN) */}
+      {/* MODAL: MANUAL DE OPERACIÓN (MISMO APARTADO INTERNO COMPLETO, ACCESIBLE ANTES DEL LOGIN) */}
       {showManualModal && (
-        <ManualOperacionModal onClose={() => setShowManualModal(false)} />
+        <div
+          className="fixed inset-0 z-50 bg-[#f6f7fb] text-zinc-950 flex flex-col overflow-hidden animate-in fade-in duration-200"
+        >
+          {/* Barra superior limpia para volver al Login */}
+          <div className="sticky top-0 z-30 px-4 sm:px-6 py-3 bg-white/95 backdrop-blur-md border-b border-zinc-200 flex items-center justify-between gap-3 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setShowManualModal(false)}
+              className="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer shadow-xs"
+            >
+              <ArrowRight className="w-4 h-4 rotate-180" />
+              <span>Volver al Inicio de Sesión</span>
+            </button>
+
+            <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-zinc-600">
+              <BookOpen className="w-4 h-4 text-indigo-600" />
+              <span>STF GROUP S.A. · Manual de Operación Oficial</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowManualModal(false)}
+              className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition cursor-pointer"
+              title="Cerrar manual"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Contenido completo idéntico al apartado interno Manual de Uso */}
+          <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-5 custom-scroll">
+            <ManualUsoView currentUser={null} />
+          </div>
+        </div>
       )}
 
     </div>

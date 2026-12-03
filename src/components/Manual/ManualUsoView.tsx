@@ -34,8 +34,8 @@ import { ManualImageZoomViewer } from './ManualImageZoomViewer';
 
 interface ManualUsoViewProps {
   currentUser: UsuarioSTF | null;
-  solicitudes: SolicitudColcha[];
-  metrics: KpiMetrics;
+  solicitudes?: SolicitudColcha[];
+  metrics?: KpiMetrics;
 }
 
 const VIDEO_STORAGE_KEY = 'stf_colchas_manual_drive_videos_v1';
@@ -69,7 +69,7 @@ function toDriveEmbedUrl(rawUrl: string): string {
 
 export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
   currentUser,
-  solicitudes,
+  solicitudes = [],
   metrics
 }) => {
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
@@ -93,6 +93,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
   const currentChapter = MANUAL_CHAPTERS_FULL[activeChapterIdx] || MANUAL_CHAPTERS_FULL[0];
   const selectedRole = ROLE_GUIDES.find((r) => r.id === selectedRoleId) || ROLE_GUIDES[0];
 
+  const hasLiveStats = Boolean(currentUser && metrics);
   const delayedCount = solicitudes.filter((s) => s.tieneRetraso && s.estado !== 'FINALIZADO').length;
   const cumplimientoPct =
     solicitudes.length > 0
@@ -107,7 +108,9 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
   const isSoporte = isSoporteUser(currentUser);
   const isLav = isLavanderiaUser(currentUser);
 
-  const modeLabel = isAdmin
+  const modeLabel = !currentUser
+    ? 'MODO CONSULTA PÚBLICA (COLCHAS STF)'
+    : isAdmin
     ? 'MODO ADMINISTRADOR (COLCHAS STF)'
     : isSoporte
     ? 'MODO SOPORTE TÉCNICO (TI STF)'
@@ -206,18 +209,37 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            {metrics.totalHistorico} OPs Registradas
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-amber-500" />
-            {delayedCount} En Riesgo SLA
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-800 dark:text-zinc-100 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-indigo-500" />
-            Cumplimiento Global: {cumplimientoPct}%
-          </span>
+          {hasLiveStats && metrics ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                {metrics.totalHistorico} OPs Registradas
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                {delayedCount} En Riesgo SLA
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-800 dark:text-zinc-100 shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                Cumplimiento Global: {cumplimientoPct}%
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-[11px] font-bold text-zinc-700 shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                8 Capítulos Oficiales
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-[11px] font-bold text-zinc-700 shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                29 Capturas 4K
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-[11px] font-bold text-zinc-800 shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                Manual STF v2.7
+              </span>
+            </>
+          )}
         </div>
       </div>
 
@@ -235,12 +257,16 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-800">
               <User className="w-3.5 h-3.5 text-zinc-500" />
               <span>
-                {currentUser?.nombre || 'Usuario STF'} ({currentUser?.id || 'STF'})
+                {currentUser ? `${currentUser.nombre} (${currentUser.id})` : 'Acceso Previo al Login'}
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-800">
               <Layers className="w-3.5 h-3.5 text-indigo-500" />
-              <span>Supervisión de {metrics.totalEnProceso} OPs Activas</span>
+              <span>
+                {hasLiveStats && metrics
+                  ? `Supervisión de ${metrics.totalEnProceso} OPs Activas`
+                  : 'Guía Completa de 8 Módulos'}
+              </span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-bold">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
