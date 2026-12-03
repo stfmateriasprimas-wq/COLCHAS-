@@ -40,7 +40,7 @@ interface ManualUsoViewProps {
 
 const VIDEO_STORAGE_KEY = 'stf_colchas_manual_drive_videos_v1';
 const OFFICIAL_PDF_URL = '/MANUAL_DE_USO_STF_COLCHAS.pdf';
-const OFFICIAL_PDF_FILENAME = 'MANUAL_DE_USO_STF_COLCHAS.pdf';
+const OFFICIAL_PDF_FILENAME = 'Manual_Usuario_STF_Colchas.pdf';
 
 const CHAPTER_ICONS: Record<string, React.ReactNode> = {
   'cap-1': <KeyRound className="w-4 h-4" />,
@@ -135,7 +135,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightboxFigure]);
 
-  // Descarga garantizada del PDF oficial de 23 páginas (el documento oficial exacto)
+  // Descarga garantizada del PDF oficial de 24 páginas (documento oficial corporativo)
   const handleExportOfficialPdf = async () => {
     if (isDownloadingPdf) return;
     setIsDownloadingPdf(true);
@@ -698,7 +698,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
           rel="noopener noreferrer"
           className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
         >
-          <span>Ver PDF Oficial completo (23 páginas)</span>
+          <span>Ver PDF Oficial completo (24 páginas)</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
 
