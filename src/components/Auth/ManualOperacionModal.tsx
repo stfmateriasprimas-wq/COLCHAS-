@@ -570,8 +570,11 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
                   <Sparkles className="w-2.5 h-2.5" /> 29 CAPTURAS REALES
                 </span>
               </div>
-              <h2 className="text-sm sm:text-base font-black tracking-wide text-zinc-950 truncate">
-                MANUAL DE OPERACIÓN — COLCHAS STF
+              <h2
+                style={{ fontFamily: 'var(--font-sans)' }}
+                className="text-sm sm:text-base font-bold tracking-tight text-zinc-950 truncate"
+              >
+                Manual de Operación — COLCHAS STF
               </h2>
             </div>
           </div>
@@ -739,7 +742,10 @@ export const ManualOperacionModal: React.FC<ManualOperacionModalProps> = ({ onCl
                 {currentChapter.icon}
                 <span>{currentChapter.kicker}</span>
               </div>
-              <h3 className="text-lg sm:text-2xl font-black tracking-tight text-zinc-950">
+              <h3
+                style={{ fontFamily: 'var(--font-sans)' }}
+                className="text-lg sm:text-2xl font-bold tracking-tight text-zinc-950"
+              >
                 {currentChapter.title}
               </h3>
               <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-4xl">

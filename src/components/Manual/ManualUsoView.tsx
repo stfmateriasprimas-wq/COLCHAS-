@@ -191,7 +191,10 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
       {/* ================================================================== */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-1">
         <div>
-          <h1 className="text-lg sm:text-xl font-black tracking-tight text-zinc-900 dark:text-white flex flex-wrap items-center gap-1.5">
+          <h1
+            style={{ fontFamily: 'var(--font-sans)' }}
+            className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white flex flex-wrap items-center gap-1.5"
+          >
             <span>Manual de Operaciones &amp; Centro de Ayuda</span>
             <span className="text-zinc-400">·</span>
             <span className="text-indigo-600 dark:text-indigo-400">STF GROUP</span>
@@ -378,8 +381,11 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
                 <Lock className="w-2.5 h-2.5" />
                 <span>Video Instructivo · Google Drive</span>
               </span>
-              <h3 className="text-xs sm:text-sm font-extrabold text-zinc-900 dark:text-white">
-                Video Instructivo de {activeChapterIdx + 1}. {currentChapter.shortTitle} ({currentChapter.title})
+              <h3
+                style={{ fontFamily: 'var(--font-sans)' }}
+                className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white tracking-tight"
+              >
+                Video Instructivo de {activeChapterIdx + 1}. {currentChapter.shortTitle}
               </h3>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 Espacio listo para reproducir el video interno desde Google Drive sin salir del aplicativo.
@@ -458,7 +464,10 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
           <div className="text-[10px] font-mono font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">
             {currentChapter.kicker}
           </div>
-          <h2 className="text-base sm:text-lg font-black text-zinc-900 dark:text-white mt-0.5">
+          <h2
+            style={{ fontFamily: 'var(--font-sans)' }}
+            className="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white mt-0.5"
+          >
             {currentChapter.title}
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
@@ -478,7 +487,10 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
           >
             {/* Título y párrafos de la sub-sección */}
             <div className="space-y-2">
-              <h3 className="text-sm sm:text-base font-black text-zinc-900 dark:text-white border-b border-zinc-100 dark:border-zinc-800 pb-2">
+              <h3
+                style={{ fontFamily: 'var(--font-sans)' }}
+                className="text-sm sm:text-base font-bold tracking-tight text-zinc-900 dark:text-white border-b border-zinc-100 dark:border-zinc-800 pb-2"
+              >
                 {sub.heading}
               </h3>
               {sub.paragraphs.map((p, idx) => (
@@ -540,7 +552,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
                     key={sp.num}
                     className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/90 dark:border-zinc-800 space-y-1.5"
                   >
-                    <div className="flex items-center gap-2 text-xs font-extrabold text-zinc-900 dark:text-white uppercase tracking-wide">
+                    <div className="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-white tracking-tight">
                       <span className="w-5 h-5 rounded-md bg-zinc-900 dark:bg-indigo-600 text-amber-300 dark:text-white flex items-center justify-center text-[10px] font-mono font-black shrink-0">
                         {sp.num}
                       </span>
