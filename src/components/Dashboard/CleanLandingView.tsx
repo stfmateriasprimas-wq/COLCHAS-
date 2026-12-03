@@ -34,6 +34,186 @@ export const CleanLandingView: React.FC<CleanLandingViewProps> = ({
   const delaysCal = solicitudes.filter(s => s.estado === 'CALIDAD' && s.tieneRetraso).length;
   const delaysEval = solicitudes.filter(s => s.estado === 'EVALUADO' && s.tieneRetraso).length;
 
+  const totalBase = Math.max(metrics.totalHistorico, 1);
+  const activeBase = Math.max(metrics.totalEnProceso, 1);
+  const pct = (val: number, base: number) => Math.min(100, Math.max(val > 0 ? 4 : 0, Math.round((val / base) * 100)));
+
+  const kpiCards: Array<{
+    key: SectorType | 'TOTAL' | 'EN_PROCESO';
+    label: string;
+    subtitle: string;
+    value: number;
+    sharePct: number;
+    tooltip: string;
+    delays?: number;
+    badgeText?: string;
+    liveDot?: boolean;
+    icon: React.ReactNode;
+    accentTop: string;
+    auraBg: string;
+    labelColor: string;
+    subtitleColor: string;
+    iconBox: string;
+    barGradient: string;
+    borderHover: string;
+    badgeStyle: string;
+    cardTint?: string;
+  }> = [
+    {
+      key: 'TOTAL',
+      label: 'TOTAL',
+      subtitle: 'HISTÓRICO',
+      value: metrics.totalHistorico,
+      sharePct: 100,
+      tooltip: 'Clic para ver todas las OPs',
+      icon: <BarChart3 className="w-3.5 h-3.5" />,
+      accentTop: 'from-slate-400 via-indigo-400 to-slate-300',
+      auraBg: 'bg-indigo-400/25',
+      labelColor: 'text-slate-600 dark:text-slate-300',
+      subtitleColor: 'text-slate-500 dark:text-slate-400',
+      iconBox: 'bg-slate-100/90 text-slate-700 border-slate-200/90 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700',
+      barGradient: 'from-slate-500 to-indigo-500',
+      borderHover: 'hover:border-indigo-300 dark:hover:border-indigo-500/60 hover:shadow-[0_12px_28px_-10px_rgba(99,102,241,0.22)]',
+      badgeStyle: 'bg-slate-100 text-slate-600 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+    },
+    {
+      key: 'EN_PROCESO',
+      label: 'EN PROCESO',
+      subtitle: 'FLUJO ACTIVO',
+      value: metrics.totalEnProceso,
+      sharePct: pct(metrics.totalEnProceso, totalBase),
+      tooltip: 'Clic para ver OPs en proceso',
+      liveDot: true,
+      icon: <Zap className="w-3.5 h-3.5" />,
+      accentTop: 'from-amber-400 via-orange-400 to-amber-300',
+      auraBg: 'bg-amber-400/30',
+      labelColor: 'text-amber-700 dark:text-amber-400',
+      subtitleColor: 'text-amber-600 dark:text-amber-400',
+      iconBox: 'bg-amber-50/90 text-amber-600 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/70',
+      barGradient: 'from-amber-400 to-orange-500',
+      borderHover: 'hover:border-amber-400/80 dark:hover:border-amber-400/70 hover:shadow-[0_12px_28px_-10px_rgba(245,158,11,0.28)]',
+      badgeStyle: 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800'
+    },
+    {
+      key: 'PRE_SOLICITUD',
+      label: 'PRE-SOLICITUD',
+      subtitle: 'ZONA FRANCA',
+      value: metrics.preSolicitud,
+      sharePct: pct(metrics.preSolicitud, activeBase),
+      tooltip: 'Clic para ver OPs en Pre-Solicitud',
+      delays: delaysPreSol,
+      badgeText: 'ZF ATELIER',
+      icon: <Clock className="w-3.5 h-3.5" />,
+      accentTop: 'from-cyan-400 via-sky-400 to-cyan-300',
+      auraBg: 'bg-cyan-400/30',
+      labelColor: 'text-cyan-700 dark:text-cyan-400',
+      subtitleColor: 'text-slate-500 dark:text-slate-400',
+      iconBox: 'bg-cyan-50/90 text-cyan-600 border-cyan-200/80 dark:bg-cyan-950/60 dark:text-cyan-400 dark:border-cyan-800/70',
+      barGradient: 'from-cyan-400 to-sky-500',
+      borderHover: 'hover:border-cyan-400/80 dark:hover:border-cyan-400/70 hover:shadow-[0_12px_28px_-10px_rgba(6,182,212,0.26)]',
+      badgeStyle: 'bg-cyan-50/90 text-cyan-700 border-cyan-200/80 dark:bg-cyan-950/70 dark:text-cyan-300 dark:border-cyan-800'
+    },
+    {
+      key: 'SOLICITADO',
+      label: 'SOLICITADOS',
+      subtitle: 'POR DESPACHAR',
+      value: metrics.solicitados,
+      sharePct: pct(metrics.solicitados, activeBase),
+      tooltip: 'Clic para ver OPs Solicitadas',
+      delays: delaysSol,
+      badgeText: 'DESPACHO',
+      icon: <Send className="w-3.5 h-3.5" />,
+      accentTop: 'from-orange-400 via-amber-400 to-yellow-300',
+      auraBg: 'bg-orange-400/25',
+      labelColor: 'text-orange-600 dark:text-amber-400',
+      subtitleColor: 'text-slate-500 dark:text-slate-400',
+      iconBox: 'bg-orange-50/90 text-orange-600 border-orange-200/80 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/70',
+      barGradient: 'from-orange-400 to-amber-500',
+      borderHover: 'hover:border-orange-400/80 dark:hover:border-amber-400/70 hover:shadow-[0_12px_28px_-10px_rgba(249,115,22,0.26)]',
+      badgeStyle: 'bg-orange-50/90 text-orange-700 border-orange-200/80 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800'
+    },
+    {
+      key: 'LAVANDERIA',
+      label: 'LAVANDERÍA',
+      subtitle: 'EN LAVADO',
+      value: metrics.lavanderia,
+      sharePct: pct(metrics.lavanderia, activeBase),
+      tooltip: 'Clic para ver OPs en Lavandería',
+      delays: delaysLav,
+      badgeText: 'PLANTA',
+      icon: <Droplets className="w-3.5 h-3.5" />,
+      accentTop: 'from-sky-400 via-blue-500 to-sky-300',
+      auraBg: 'bg-sky-400/30',
+      labelColor: 'text-sky-700 dark:text-sky-400',
+      subtitleColor: 'text-slate-500 dark:text-slate-400',
+      iconBox: 'bg-sky-50/90 text-sky-600 border-sky-200/80 dark:bg-sky-950/60 dark:text-sky-400 dark:border-sky-800/70',
+      barGradient: 'from-sky-400 to-blue-500',
+      borderHover: 'hover:border-sky-400/80 dark:hover:border-sky-400/70 hover:shadow-[0_12px_28px_-10px_rgba(14,165,233,0.26)]',
+      badgeStyle: 'bg-sky-50/90 text-sky-700 border-sky-200/80 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800'
+    },
+    {
+      key: 'CALIDAD',
+      label: 'CALIDAD',
+      subtitle: 'EN AUDITORÍA',
+      value: metrics.calidad,
+      sharePct: pct(metrics.calidad, activeBase),
+      tooltip: 'Clic para ver OPs en Calidad',
+      delays: delaysCal,
+      badgeText: 'LAB STF',
+      icon: <Microscope className="w-3.5 h-3.5" />,
+      accentTop: 'from-violet-500 via-purple-500 to-fuchsia-400',
+      auraBg: 'bg-purple-400/25',
+      labelColor: 'text-purple-700 dark:text-purple-400',
+      subtitleColor: 'text-slate-500 dark:text-slate-400',
+      iconBox: 'bg-purple-50/90 text-purple-600 border-purple-200/80 dark:bg-purple-950/60 dark:text-purple-400 dark:border-purple-800/70',
+      barGradient: 'from-violet-500 to-purple-500',
+      borderHover: 'hover:border-purple-400/80 dark:hover:border-purple-400/70 hover:shadow-[0_12px_28px_-10px_rgba(168,85,247,0.26)]',
+      badgeStyle: 'bg-purple-50/90 text-purple-700 border-purple-200/80 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800'
+    },
+    ...(showEvaluado
+      ? [
+          {
+            key: 'EVALUADO' as const,
+            label: 'EVALUADO',
+            subtitle: 'ESPERA FACTORY',
+            value: metrics.evaluado || 0,
+            sharePct: pct(metrics.evaluado || 0, activeBase),
+            tooltip: 'Clic para ver OPs Evaluadas (Espera Colfactory)',
+            delays: delaysEval,
+            badgeText: 'FACTORY',
+            icon: <ClipboardCheck className="w-3.5 h-3.5" />,
+            accentTop: 'from-teal-400 via-emerald-400 to-cyan-300',
+            auraBg: 'bg-teal-400/25',
+            labelColor: 'text-teal-700 dark:text-teal-400',
+            subtitleColor: 'text-slate-500 dark:text-slate-400',
+            iconBox: 'bg-teal-50/90 text-teal-600 border-teal-200/80 dark:bg-teal-950/60 dark:text-teal-400 dark:border-teal-800/70',
+            barGradient: 'from-teal-400 to-emerald-500',
+            borderHover: 'hover:border-teal-400/80 dark:hover:border-teal-400/70 hover:shadow-[0_12px_28px_-10px_rgba(20,184,166,0.26)]',
+            badgeStyle: 'bg-teal-50/90 text-teal-700 border-teal-200/80 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800'
+          }
+        ]
+      : []),
+    {
+      key: 'FINALIZADO',
+      label: 'FINALIZADOS',
+      subtitle: 'CONFORME',
+      value: metrics.finalizados,
+      sharePct: pct(metrics.finalizados, totalBase),
+      tooltip: 'Clic para ver OPs Finalizadas',
+      badgeText: 'LIBERADAS',
+      icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+      accentTop: 'from-emerald-400 via-teal-400 to-emerald-500',
+      auraBg: 'bg-emerald-400/30',
+      labelColor: 'text-emerald-700 dark:text-emerald-400',
+      subtitleColor: 'text-emerald-600 dark:text-emerald-400',
+      iconBox: 'bg-emerald-50/95 text-emerald-600 border-emerald-200/90 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/70',
+      barGradient: 'from-emerald-400 to-teal-500',
+      borderHover: 'hover:border-emerald-400 dark:hover:border-emerald-400 hover:shadow-[0_12px_28px_-10px_rgba(16,185,129,0.28)]',
+      badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200/90 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800',
+      cardTint: 'border-emerald-200/90 bg-gradient-to-b from-white via-emerald-50/25 to-emerald-50/45 dark:from-[#0c1412] dark:via-[#0c1017] dark:to-[#0a0f0e] dark:border-emerald-500/40'
+    }
+  ];
+
   return (
     <div className="space-y-8 animate-in fade-in duration-300 select-none pb-8">
       
@@ -91,207 +271,100 @@ export const CleanLandingView: React.FC<CleanLandingViewProps> = ({
         </div>
       </div>
 
-      {/* 2. ROW OF KPI CARDS IN REAL TIME */}
+      {/* 2. ROW OF KPI CARDS IN REAL TIME (GLASS BENTO TECH · MODO CLARO FUTURISTA) */}
       <div className={`grid grid-cols-2 sm:grid-cols-4 ${showEvaluado ? 'lg:grid-cols-8' : 'lg:grid-cols-7'} gap-2.5 sm:gap-3`}>
-        
-        {/* 1. Total Histórico */}
-        <div
-          onClick={() => onSelectArea('TOTAL')}
-          className="bg-white border border-zinc-200/90 hover:border-zinc-400 dark:bg-[#0c1017] dark:border-zinc-800 dark:hover:border-zinc-500 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_4px_20px_rgba(255,255,255,0.05)] hover:dark:shadow-[0_8px_25px_rgba(255,255,255,0.08)] cursor-pointer transition-all duration-150 transform hover:-translate-y-0.5 group text-zinc-950 dark:text-white"
-          title="Clic para ver todas las OPs"
-        >
-          <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-bold uppercase">
-            <span>TOTAL</span>
-            <BarChart3 className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-          </div>
-          <div className="mt-3">
-            <span className="text-3xl font-black font-mono text-zinc-950 dark:text-white">{metrics.totalHistorico}</span>
-            <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium ml-1">OP</span>
-          </div>
-          <span className="text-[9px] text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono mt-1 font-bold">HISTÓRICO</span>
-        </div>
+        {kpiCards.map((card) => {
+          const hasDelays = Boolean(card.delays && card.delays > 0);
+          return (
+            <button
+              key={card.key}
+              type="button"
+              onClick={() => onSelectArea(card.key)}
+              title={card.tooltip}
+              className={`relative overflow-hidden text-left rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer group transition-all duration-300 ease-out hover:-translate-y-1 active:scale-[0.985] shadow-[0_2px_12px_rgba(15,23,42,0.045),0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)] border ${
+                card.cardTint
+                  ? card.cardTint
+                  : 'bg-gradient-to-b from-white via-white to-slate-50/90 border-slate-200/85 dark:from-[#0f141f] dark:via-[#0c1017] dark:to-[#090d14] dark:border-zinc-800/90'
+              } ${card.borderHover}`}
+            >
+              {/* Barra luminosa superior */}
+              <div
+                className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r ${card.accentTop} opacity-75 group-hover:opacity-100 transition-opacity duration-300`}
+              />
 
-        {/* 2. Total en Proceso */}
-        <div
-          onClick={() => onSelectArea('EN_PROCESO')}
-          className="bg-white border border-zinc-200/90 hover:border-amber-500 dark:bg-[#0c1017] dark:border-zinc-800 dark:hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_4px_20px_rgba(255,255,255,0.05)] hover:dark:shadow-[0_8px_25px_rgba(255,255,255,0.08)] cursor-pointer transition-all duration-150 transform hover:-translate-y-0.5 group text-zinc-950 dark:text-white"
-          title="Clic para ver OPs en proceso"
-        >
-          <div className="flex items-center justify-between text-[11px] text-amber-600 dark:text-amber-400 font-bold uppercase">
-            <span>EN PROCESO</span>
-            <Zap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-          </div>
-          <div className="mt-3">
-            <span className="text-3xl font-black font-mono text-zinc-950 dark:text-white">{metrics.totalEnProceso}</span>
-            <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium ml-1">OP</span>
-          </div>
-          <span className="text-[9px] text-amber-600 dark:text-amber-400 uppercase tracking-wider font-mono mt-1 font-bold">FLUJO ACTIVO</span>
-        </div>
+              {/* Halo radial suave en esquina superior derecha */}
+              <div
+                className={`pointer-events-none absolute -top-9 -right-9 w-24 h-24 rounded-full blur-2xl ${card.auraBg} opacity-45 group-hover:opacity-80 group-hover:scale-110 transition-all duration-500`}
+              />
 
-        {/* 3. Pre-Solicitud */}
-        <div
-          onClick={() => onSelectArea('PRE_SOLICITUD')}
-          className="bg-white border border-zinc-200/90 hover:border-cyan-500 dark:bg-[#0c1017] dark:border-zinc-800 dark:hover:border-cyan-400 rounded-2xl p-4 flex flex-col justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_4px_20px_rgba(255,255,255,0.05)] hover:dark:shadow-[0_8px_25px_rgba(255,255,255,0.08)] cursor-pointer transition-all duration-150 transform hover:-translate-y-0.5 group text-zinc-950 dark:text-white"
-          title="Clic para ver OPs en Pre-Solicitud"
-        >
-          <div className="flex items-center justify-between text-[11px] text-cyan-600 dark:text-cyan-400 font-bold uppercase">
-            <span>PRE-SOLICITUD</span>
-            <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div>
-              <span className="text-3xl font-black font-mono text-zinc-950 dark:text-white">{metrics.preSolicitud}</span>
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium ml-1">OP</span>
-            </div>
-            {delaysPreSol > 0 ? (
-              <span className="text-[9px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800 px-1.5 py-0.5 rounded font-mono font-bold">
-                ⏳ {delaysPreSol} &gt;3D
-              </span>
-            ) : (
-              <span className="text-[9px] bg-cyan-50 text-cyan-700 border border-cyan-200 dark:bg-cyan-950/80 dark:text-cyan-300 dark:border-cyan-800 px-1.5 py-0.5 rounded font-bold font-mono">
-                ZF ATELIER
-              </span>
-            )}
-          </div>
-          <span className="text-[9px] text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono mt-1 font-bold">ZONA FRANCA</span>
-        </div>
-
-        {/* 4. Solicitados */}
-        <div
-          onClick={() => onSelectArea('SOLICITADO')}
-          className="bg-white border border-zinc-200/90 hover:border-amber-500 dark:bg-[#0c1017] dark:border-zinc-800 dark:hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_4px_20px_rgba(255,255,255,0.05)] hover:dark:shadow-[0_8px_25px_rgba(255,255,255,0.08)] cursor-pointer transition-all duration-150 transform hover:-translate-y-0.5 group text-zinc-950 dark:text-white"
-          title="Clic para ver OPs Solicitadas"
-        >
-          <div className="flex items-center justify-between text-[11px] text-amber-600 dark:text-amber-400 font-bold uppercase">
-            <span>SOLICITADOS</span>
-            <Send className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div>
-              <span className="text-3xl font-black font-mono text-zinc-950 dark:text-white">{metrics.solicitados}</span>
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium ml-1">OP</span>
-            </div>
-            {delaysSol > 0 ? (
-              <span className="text-[9px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800 px-1.5 py-0.5 rounded font-mono font-bold">
-                ⏳ {delaysSol} &gt;3D
-              </span>
-            ) : (
-              <span className="text-[9px] bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800 px-1.5 py-0.5 rounded font-bold font-mono">
-                DESPACHO
-              </span>
-            )}
-          </div>
-          <span className="text-[9px] text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono mt-1 font-bold">POR DESPACHAR</span>
-        </div>
-
-        {/* 5. Lavandería */}
-        <div
-          onClick={() => onSelectArea('LAVANDERIA')}
-          className="bg-white border border-zinc-200/90 hover:border-sky-500 dark:bg-[#0c1017] dark:border-zinc-800 dark:hover:border-sky-400 rounded-2xl p-4 flex flex-col justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_4px_20px_rgba(255,255,255,0.05)] hover:dark:shadow-[0_8px_25px_rgba(255,255,255,0.08)] cursor-pointer transition-all duration-150 transform hover:-translate-y-0.5 group text-zinc-950 dark:text-white"
-          title="Clic para ver OPs en Lavandería"
-        >
-          <div className="flex items-center justify-between text-[11px] text-sky-600 dark:text-sky-400 font-bold uppercase">
-            <span>LAVANDERÍA</span>
-            <Droplets className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div>
-              <span className="text-3xl font-black font-mono text-zinc-950 dark:text-white">{metrics.lavanderia}</span>
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium ml-1">OP</span>
-            </div>
-            {delaysLav > 0 ? (
-              <span className="text-[9px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800 px-1.5 py-0.5 rounded font-mono font-bold">
-                ⏳ {delaysLav} &gt;3D
-              </span>
-            ) : (
-              <span className="text-[9px] bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/80 dark:text-sky-300 dark:border-sky-800 px-1.5 py-0.5 rounded font-bold font-mono">
-                PLANTA
-              </span>
-            )}
-          </div>
-          <span className="text-[9px] text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono mt-1 font-bold">EN LAVADO</span>
-        </div>
-
-        {/* 6. Calidad */}
-        <div
-          onClick={() => onSelectArea('CALIDAD')}
-          className="bg-white border border-zinc-200/90 hover:border-purple-500 dark:bg-[#0c1017] dark:border-zinc-800 dark:hover:border-purple-400 rounded-2xl p-4 flex flex-col justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_4px_20px_rgba(255,255,255,0.05)] hover:dark:shadow-[0_8px_25px_rgba(255,255,255,0.08)] cursor-pointer transition-all duration-150 transform hover:-translate-y-0.5 group text-zinc-950 dark:text-white"
-          title="Clic para ver OPs en Calidad"
-        >
-          <div className="flex items-center justify-between text-[11px] text-purple-600 dark:text-purple-400 font-bold uppercase">
-            <span>CALIDAD</span>
-            <Microscope className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div>
-              <span className="text-3xl font-black font-mono text-zinc-950 dark:text-white">{metrics.calidad}</span>
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium ml-1">OP</span>
-            </div>
-            {delaysCal > 0 ? (
-              <span className="text-[9px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800 px-1.5 py-0.5 rounded font-mono font-bold">
-                ⏳ {delaysCal} &gt;3D
-              </span>
-            ) : (
-              <span className="text-[9px] bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/80 dark:text-purple-300 dark:border-purple-800 px-1.5 py-0.5 rounded border font-bold font-mono">
-                LAB STF
-              </span>
-            )}
-          </div>
-          <span className="text-[9px] text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono mt-1 font-bold">EN AUDITORÍA</span>
-        </div>
-
-        {/* 7. Evaluado y Enviado (Exclusivo Calidad / Colfactory / Admin) */}
-        {showEvaluado && (
-          <div
-            onClick={() => onSelectArea('EVALUADO')}
-            className="bg-white border border-zinc-200/90 hover:border-teal-500 dark:bg-[#0c1017] dark:border-zinc-800 dark:hover:border-teal-400 rounded-2xl p-4 flex flex-col justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_4px_20px_rgba(255,255,255,0.05)] hover:dark:shadow-[0_8px_25px_rgba(255,255,255,0.08)] cursor-pointer transition-all duration-150 transform hover:-translate-y-0.5 group text-zinc-950 dark:text-white"
-            title="Clic para ver OPs Evaluadas (Espera Colfactory)"
-          >
-            <div className="flex items-center justify-between text-[11px] text-teal-600 dark:text-teal-400 font-bold uppercase">
-              <span>EVALUADO</span>
-              <ClipboardCheck className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-            </div>
-            <div className="mt-3 flex items-baseline justify-between">
-              <div>
-                <span className="text-3xl font-black font-mono text-zinc-950 dark:text-white">{metrics.evaluado || 0}</span>
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium ml-1">OP</span>
+              {/* Cabecera: Etiqueta + Cápsula de ícono */}
+              <div className="relative z-10 flex items-center justify-between gap-1.5 w-full">
+                <span
+                  style={{ fontFamily: 'var(--font-sans)' }}
+                  className={`text-[10px] font-extrabold uppercase tracking-[0.07em] leading-tight truncate ${card.labelColor}`}
+                >
+                  {card.label}
+                </span>
+                <span
+                  className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs transition-transform duration-300 group-hover:scale-110 ${card.iconBox}`}
+                >
+                  {card.icon}
+                </span>
               </div>
-              {delaysEval > 0 ? (
-                <span className="text-[9px] bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800 px-1.5 py-0.5 rounded font-mono font-bold">
-                  ⏳ {delaysEval} &gt;3D
-                </span>
-              ) : (
-                <span className="text-[9px] bg-teal-50 text-teal-700 border border-teal-200 dark:bg-teal-950/80 dark:text-teal-300 dark:border-teal-800 px-1.5 py-0.5 rounded border font-bold font-mono">
-                  FACTORY
-                </span>
-              )}
-            </div>
-            <span className="text-[9px] text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono mt-1 font-bold">ESPERA FACTORY</span>
-          </div>
-        )}
 
-        {/* 8. Finalizados */}
-        <div
-          onClick={() => onSelectArea('FINALIZADO')}
-          className="bg-white border border-emerald-500/50 hover:border-emerald-600 dark:bg-[#0c1017] dark:border-emerald-500/60 dark:hover:border-emerald-400 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_4px_20px_rgba(255,255,255,0.05)] hover:dark:shadow-[0_8px_25px_rgba(255,255,255,0.08)] cursor-pointer transition-all duration-150 transform hover:-translate-y-0.5 group text-zinc-950 dark:text-white"
-          title="Clic para ver OPs Finalizadas"
-        >
-          <div className="flex items-center justify-between text-[11px] text-emerald-600 dark:text-emerald-400 font-bold uppercase">
-            <span>FINALIZADOS</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div>
-              <span className="text-2xl sm:text-3xl font-black font-mono text-zinc-950 dark:text-white">{metrics.finalizados}</span>
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium ml-1">OP</span>
-            </div>
-            <span className="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800 px-1.5 py-0.5 rounded font-bold font-mono">
-              LIBERADAS
-            </span>
-          </div>
-          <span className="text-[9px] text-emerald-600 dark:text-emerald-400 uppercase tracking-wider font-mono mt-1 font-bold">CONFORME</span>
-        </div>
+              {/* Cuerpo: Cifra protagonista + Píldora de estado / alerta SLA */}
+              <div className="relative z-10 mt-3.5 flex items-end justify-between gap-1.5 w-full">
+                <div className="flex items-baseline gap-1 min-w-0">
+                  <span
+                    style={{ fontFamily: 'var(--font-sans)' }}
+                    className="text-[26px] xl:text-[29px] leading-none font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white"
+                  >
+                    {card.value}
+                  </span>
+                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                    OP
+                  </span>
+                </div>
 
+                {hasDelays ? (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-50/95 text-rose-600 border border-rose-200/90 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800/80 text-[8.5px] font-extrabold tabular-nums shrink-0 shadow-2xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                    <span>{card.delays} &gt;3D</span>
+                  </span>
+                ) : card.badgeText ? (
+                  <span
+                    className={`inline-flex items-center px-1.5 py-0.5 rounded-full border text-[8.5px] font-bold uppercase tracking-wider shrink-0 ${card.badgeStyle}`}
+                  >
+                    {card.badgeText}
+                  </span>
+                ) : null}
+              </div>
+
+              {/* Pie: Micro-barra de telemetría + Subtítulo y porcentaje */}
+              <div className="relative z-10 mt-3 pt-2.5 border-t border-slate-100/90 dark:border-zinc-800/70 w-full space-y-1.5">
+                <div className="h-1 w-full rounded-full bg-slate-100 dark:bg-zinc-800/90 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full bg-gradient-to-r ${card.barGradient} transition-all duration-700 ease-out`}
+                    style={{ width: `${card.sharePct}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-1">
+                  <span
+                    className={`inline-flex items-center gap-1 text-[8.5px] font-bold uppercase tracking-[0.06em] truncate ${card.subtitleColor}`}
+                  >
+                    {card.liveDot && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
+                    )}
+                    <span className="truncate">{card.subtitle}</span>
+                  </span>
+                  <span className="text-[8.5px] font-bold tabular-nums text-slate-400 dark:text-zinc-500 shrink-0">
+                    {card.sharePct}%
+                  </span>
+                </div>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* 3. SECTION: RENDIMIENTO Y TIEMPOS DE PROCESO POR ÁREA (TELEMETRÍA EN VIVO) */}
