@@ -39,8 +39,8 @@ interface ManualUsoViewProps {
 }
 
 const VIDEO_STORAGE_KEY = 'stf_colchas_manual_drive_videos_v1';
-const OFFICIAL_PDF_URL = '/MANUAL_DE_USO_STF_COLCHAS.pdf';
-const OFFICIAL_PDF_FILENAME = 'Manual_Usuario_STF_Colchas.pdf';
+const OFFICIAL_PDF_URL = '/MANUAL_DE_USO_STF_COLCHAS.pdf?v=20261207';
+const OFFICIAL_PDF_FILENAME = 'MANUAL_DE_USO_STF_COLCHAS.pdf';
 
 const CHAPTER_ICONS: Record<string, React.ReactNode> = {
   'cap-1': <KeyRound className="w-4 h-4" />,
@@ -294,7 +294,7 @@ export const ManualUsoView: React.FC<ManualUsoViewProps> = ({
             onClick={handleExportOfficialPdf}
             disabled={isDownloadingPdf}
             className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-extrabold flex items-center gap-2 transition shadow-md shadow-indigo-500/25 cursor-pointer disabled:opacity-70"
-            title="Descargar Manual Oficial de Usuario en PDF (23 páginas ilustradas)"
+            title="Descargar Manual Oficial de Usuario en PDF (24 páginas ilustradas)"
           >
             {isDownloadingPdf ? (
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
