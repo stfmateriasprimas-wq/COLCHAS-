@@ -12,8 +12,10 @@ import { TabType } from '../Navigation';
 import { 
   calculateCumplimientoMetrics, 
   filterSolicitudesByRange, 
-  TimeRangeFilter 
+  TimeRangeFilter,
+  FaseCumplimientoStats
 } from '../../services/cumplimientoService';
+import { SectorType } from '../../types';
 
 interface CumplimientoViewProps {
   solicitudes: SolicitudColcha[];
@@ -34,19 +36,36 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
   const [stageFilter, setStageFilter] = useState<string>('ALL');
   const [viewScope, setViewScope] = useState<'GLOBAL' | 'ACTIVO'>('GLOBAL');
 
-  // Filtrado reactivo en tiempo real
-  const filteredOps = useMemo(() => {
-    let result = filterSolicitudesByRange(solicitudes, timeRange);
-    if (stageFilter !== 'ALL') {
-      result = result.filter(s => s.estado === stageFilter);
-    }
-    return result;
-  }, [solicitudes, timeRange, stageFilter]);
+  // Datos filtrados por ventana de tiempo (alimentan las 6 tarjetas comparativas por área)
+  const rangeOps = useMemo(() => {
+    return filterSolicitudesByRange(solicitudes, timeRange);
+  }, [solicitudes, timeRange]);
 
-  // Métricas calculadas en vivo con precisión matemática
+  const areaKpis = useMemo(() => {
+    return calculateCumplimientoMetrics(rangeOps);
+  }, [rangeOps]);
+
+  // Datos según área seleccionada (si se elige una tarjeta de área, los indicadores superiores y el radar evalúan esa área)
+  const filteredOps = useMemo(() => {
+    if (stageFilter !== 'ALL') {
+      return rangeOps.filter(s => s.estado === stageFilter);
+    }
+    return rangeOps;
+  }, [rangeOps, stageFilter]);
+
   const kpis = useMemo(() => {
     return calculateCumplimientoMetrics(filteredOps);
   }, [filteredOps]);
+
+  const STAGE_META: Record<SectorType, string> = {
+    PRE_SOLICITUD: '01. PRESOLICITUD ZF',
+    SOLICITADO: '02. SOLICITADO',
+    LAVANDERIA: '03. COLFACTORY',
+    CALIDAD: '04. LABORATORIO',
+    EVALUADO: '05. EVALUADO',
+    FINALIZADO: '06. LIBERADOS'
+  };
+  const activeStageLabel = stageFilter !== 'ALL' ? (STAGE_META[stageFilter as SectorType] || stageFilter) : null;
 
   // Lista de OPs en riesgo activo en planta para acción inmediata
   const opsEnRiesgo = useMemo(() => {
@@ -155,6 +174,17 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
             >
               ⚡ Circuito Activo en Planta ({kpis.totalActivas} OPs)
             </button>
+            {activeStageLabel && (
+              <button
+                type="button"
+                onClick={() => setStageFilter('ALL')}
+                className="px-3 py-1 rounded-lg font-bold text-xs bg-indigo-600 text-white hover:bg-indigo-500 transition-all cursor-pointer flex items-center gap-1.5"
+                title="Volver a ver el consolidado general de todas las áreas"
+              >
+                <span>Área: {activeStageLabel}</span>
+                <span className="font-black">✕</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -166,7 +196,9 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-cyan-500" />
-                {viewScope === 'GLOBAL' ? 'CUMPLIMIENTO GLOBAL SLA' : 'SLA EN CIRCUITO ACTIVO'}
+                {activeStageLabel
+                  ? `CUMPLIMIENTO SLA · ${activeStageLabel}`
+                  : (viewScope === 'GLOBAL' ? 'CUMPLIMIENTO GLOBAL SLA' : 'SLA EN CIRCUITO ACTIVO')}
               </span>
               <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${slaTheme.bg} ${slaTheme.text} ${slaTheme.border}`}>
                 {displaySlaPct >= 85 ? 'ÓPTIMO' : displaySlaPct >= 70 ? 'PRECAUCIÓN' : 'BAJO CONTROL'}
@@ -367,163 +399,217 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
 
       </div>
 
-      {/* 4. SECCIÓN: COBERTURA Y EMBUDO POR LAS 6 ETAPAS DE PRODUCCIÓN */}
+      {/* 4. SECCIÓN: COBERTURA Y CUMPLIMIENTO INDIVIDUAL POR LAS 6 ÁREAS DE PRODUCCIÓN */}
       <div className="bg-white dark:bg-[#0c1017] border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5 text-zinc-950 dark:text-white transition-colors duration-200">
         
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-4">
           <div className="space-y-1">
             <h3 className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
               <Layers className="w-5 h-5 text-indigo-500" />
-              COBERTURA OPERATIVA POR FASES DE PRODUCCIÓN
+              COBERTURA Y CUMPLIMIENTO POR ÁREA DE PRODUCCIÓN
             </h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Distribución de volumen y metraje de colchas en las 6 etapas oficiales de trazabilidad.
+              Evaluación individual de cumplimiento SLA, retrasos, estadía promedio y metraje por cada área. Haz clic en cualquier área para auditarla en detalle.
             </p>
           </div>
-          <div className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-300/80 dark:border-zinc-800 self-start sm:self-auto">
-            TOTAL EN CIRCUITO: <span className="text-zinc-950 dark:text-white font-black">{kpis.totalOps} OPs</span>
+          <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+            {stageFilter !== 'ALL' && (
+              <button
+                type="button"
+                onClick={() => setStageFilter('ALL')}
+                className="text-xs font-mono font-bold text-white bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-xl transition cursor-pointer shadow-xs"
+              >
+                Ver Todas las Áreas (General)
+              </button>
+            )}
+            <div className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-300/80 dark:border-zinc-800">
+              TOTAL EN CIRCUITO: <span className="text-zinc-950 dark:text-white font-black">{areaKpis.totalOps} OPs</span>
+            </div>
           </div>
         </div>
 
-        {/* 6 Stage Cards Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          
-          {/* Fase 1: Pre-Solicitud */}
-          <div className="bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 p-3.5 rounded-2xl space-y-2">
-            <div className="flex items-center justify-between text-[10px] font-bold text-zinc-500 dark:text-zinc-400">
-              <span>01. ATELIER ZF</span>
-              <span className="font-mono text-zinc-700 dark:text-zinc-300">{kpis.fases.preSolicitud.pct}%</span>
-            </div>
-            <div className="text-2xl font-black font-mono text-zinc-950 dark:text-white">
-              {kpis.fases.preSolicitud.count} <span className="text-[10px] font-normal text-zinc-500">OPs</span>
-            </div>
-            <div className="space-y-1 pt-1 border-t border-zinc-200/60 dark:border-zinc-800/60 text-[10px] text-zinc-500 dark:text-zinc-400">
-              <div className="flex justify-between font-mono">
-                <span>Metros:</span>
-                <span className="font-bold text-zinc-700 dark:text-zinc-300">{kpis.fases.preSolicitud.metros.toLocaleString()}m</span>
-              </div>
-              {kpis.fases.preSolicitud.retrasos > 0 && (
-                <div className="flex justify-between text-rose-500 font-bold font-mono">
-                  <span>Retrasos:</span>
-                  <span>{kpis.fases.preSolicitud.retrasos}</span>
+        {/* 6 Stage Cards Grid — Cumplimiento medido individualmente por área */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+          {([
+            {
+              estado: 'PRE_SOLICITUD' as SectorType,
+              title: '01. PRESOLICITUD ZF',
+              stats: areaKpis.fases.preSolicitud,
+              accentText: 'text-cyan-700 dark:text-cyan-400',
+              borderBase: 'border-cyan-500/30',
+              activeRing: 'ring-2 ring-cyan-500 border-cyan-500 bg-cyan-50/40 dark:bg-cyan-950/25',
+              isFinal: false
+            },
+            {
+              estado: 'SOLICITADO' as SectorType,
+              title: '02. SOLICITADO',
+              stats: areaKpis.fases.solicitado,
+              accentText: 'text-amber-700 dark:text-amber-400',
+              borderBase: 'border-amber-500/30',
+              activeRing: 'ring-2 ring-amber-500 border-amber-500 bg-amber-50/40 dark:bg-amber-950/25',
+              isFinal: false
+            },
+            {
+              estado: 'LAVANDERIA' as SectorType,
+              title: '03. COLFACTORY',
+              stats: areaKpis.fases.lavanderia,
+              accentText: 'text-sky-700 dark:text-sky-400',
+              borderBase: 'border-sky-500/30',
+              activeRing: 'ring-2 ring-sky-500 border-sky-500 bg-sky-50/40 dark:bg-sky-950/25',
+              isFinal: false
+            },
+            {
+              estado: 'CALIDAD' as SectorType,
+              title: '04. LABORATORIO',
+              stats: areaKpis.fases.calidad,
+              accentText: 'text-emerald-700 dark:text-emerald-400',
+              borderBase: 'border-emerald-500/30',
+              activeRing: 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/25',
+              isFinal: false
+            },
+            {
+              estado: 'EVALUADO' as SectorType,
+              title: '05. EVALUADO',
+              stats: areaKpis.fases.evaluado,
+              accentText: 'text-purple-700 dark:text-purple-400',
+              borderBase: 'border-purple-500/30',
+              activeRing: 'ring-2 ring-purple-500 border-purple-500 bg-purple-50/40 dark:bg-purple-950/25',
+              isFinal: false
+            },
+            {
+              estado: 'FINALIZADO' as SectorType,
+              title: '06. LIBERADOS',
+              stats: areaKpis.fases.finalizado,
+              accentText: 'text-emerald-400',
+              borderBase: 'border-zinc-900 dark:border-zinc-700',
+              activeRing: 'ring-2 ring-emerald-400 border-emerald-400',
+              isFinal: true
+            }
+          ] as Array<{
+            estado: SectorType;
+            title: string;
+            stats: FaseCumplimientoStats;
+            accentText: string;
+            borderBase: string;
+            activeRing: string;
+            isFinal: boolean;
+          }>).map((card) => {
+            const isSelected = stageFilter === card.estado;
+            const st = card.stats;
+            const complianceColor =
+              st.pctCumplimiento >= 85
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                : st.pctCumplimiento >= 70
+                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                : 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30';
+            const barColor =
+              st.pctCumplimiento >= 85
+                ? 'bg-emerald-500'
+                : st.pctCumplimiento >= 70
+                ? 'bg-amber-500'
+                : 'bg-rose-500';
+
+            if (card.isFinal) {
+              return (
+                <button
+                  key={card.estado}
+                  type="button"
+                  onClick={() => setStageFilter(isSelected ? 'ALL' : card.estado)}
+                  title="Clic para evaluar indicadores específicos de 06. LIBERADOS"
+                  className={`text-left bg-zinc-950 text-white dark:bg-zinc-900 border p-3.5 rounded-2xl space-y-2.5 shadow-md transition-all cursor-pointer hover:-translate-y-0.5 ${
+                    isSelected ? card.activeRing : card.borderBase
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
+                    <span className="text-zinc-300 truncate">{card.title}</span>
+                    <span className="font-mono text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded-md shrink-0">
+                      {areaKpis.pctEvacuacion}% Evac.
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline justify-between">
+                    <div className="text-2xl font-black font-mono text-emerald-400">
+                      {st.count} <span className="text-[10px] font-normal text-zinc-400">OPs</span>
+                    </div>
+                    <span className="text-[10px] font-mono text-zinc-400">{st.pct}% circ.</span>
+                  </div>
+
+                  <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+                    <div className="h-full rounded-full bg-emerald-400 transition-all duration-700" style={{ width: `${areaKpis.pctEvacuacion}%` }} />
+                  </div>
+
+                  <div className="space-y-1 pt-1.5 border-t border-zinc-800 text-[10px] text-zinc-400">
+                    <div className="flex justify-between font-mono">
+                      <span>Metros:</span>
+                      <span className="font-bold text-white">{st.metros.toLocaleString()}m</span>
+                    </div>
+                    <div className="flex justify-between font-mono text-emerald-400 font-bold">
+                      <span>Calidad OK:</span>
+                      <span>{st.pctCalidad}%</span>
+                    </div>
+                    <div className="flex justify-between font-mono">
+                      <span>Prom. Ciclo:</span>
+                      <span className="font-bold text-zinc-200">{st.leadTimeDias}d</span>
+                    </div>
+                  </div>
+                </button>
+              );
+            }
+
+            return (
+              <button
+                key={card.estado}
+                type="button"
+                onClick={() => setStageFilter(isSelected ? 'ALL' : card.estado)}
+                title={`Clic para evaluar cumplimiento específico de ${card.title}`}
+                className={`text-left bg-zinc-50 dark:bg-zinc-900/60 border p-3.5 rounded-2xl space-y-2.5 shadow-xs transition-all cursor-pointer hover:-translate-y-0.5 ${
+                  isSelected ? card.activeRing : `${card.borderBase} hover:border-zinc-400 dark:hover:border-zinc-600`
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
+                  <span className={`truncate ${card.accentText}`}>{card.title}</span>
+                  <span
+                    className={`font-mono px-1.5 py-0.5 rounded-md border shrink-0 ${complianceColor}`}
+                    title="Cumplimiento SLA propio del área (OPs a tiempo / Total OPs en el área)"
+                  >
+                    {st.pctCumplimiento}% SLA
+                  </span>
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Fase 2: Solicitado */}
-          <div className="bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 p-3.5 rounded-2xl space-y-2">
-            <div className="flex items-center justify-between text-[10px] font-bold text-zinc-500 dark:text-zinc-400">
-              <span>02. SOLICITADO</span>
-              <span className="font-mono text-zinc-700 dark:text-zinc-300">{kpis.fases.solicitado.pct}%</span>
-            </div>
-            <div className="text-2xl font-black font-mono text-zinc-950 dark:text-white">
-              {kpis.fases.solicitado.count} <span className="text-[10px] font-normal text-zinc-500">OPs</span>
-            </div>
-            <div className="space-y-1 pt-1 border-t border-zinc-200/60 dark:border-zinc-800/60 text-[10px] text-zinc-500 dark:text-zinc-400">
-              <div className="flex justify-between font-mono">
-                <span>Metros:</span>
-                <span className="font-bold text-zinc-700 dark:text-zinc-300">{kpis.fases.solicitado.metros.toLocaleString()}m</span>
-              </div>
-              {kpis.fases.solicitado.retrasos > 0 && (
-                <div className="flex justify-between text-rose-500 font-bold font-mono">
-                  <span>Retrasos:</span>
-                  <span>{kpis.fases.solicitado.retrasos}</span>
+                <div className="flex items-baseline justify-between">
+                  <div className={`text-2xl font-black font-mono ${card.accentText}`}>
+                    {st.count} <span className="text-[10px] font-normal text-zinc-500">OPs</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">{st.pct}% circ.</span>
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Fase 3: Lavandería */}
-          <div className="bg-zinc-50 dark:bg-zinc-900/60 border border-cyan-500/30 p-3.5 rounded-2xl space-y-2 shadow-xs">
-            <div className="flex items-center justify-between text-[10px] font-bold text-cyan-600 dark:text-cyan-400">
-              <span>03. COLFACTORY</span>
-              <span className="font-mono text-cyan-700 dark:text-cyan-300">{kpis.fases.lavanderia.pct}%</span>
-            </div>
-            <div className="text-2xl font-black font-mono text-cyan-600 dark:text-cyan-400">
-              {kpis.fases.lavanderia.count} <span className="text-[10px] font-normal text-zinc-500">OPs</span>
-            </div>
-            <div className="space-y-1 pt-1 border-t border-zinc-200/60 dark:border-zinc-800/60 text-[10px] text-zinc-500 dark:text-zinc-400">
-              <div className="flex justify-between font-mono">
-                <span>Metros:</span>
-                <span className="font-bold text-zinc-700 dark:text-zinc-300">{kpis.fases.lavanderia.metros.toLocaleString()}m</span>
-              </div>
-              {kpis.fases.lavanderia.retrasos > 0 && (
-                <div className="flex justify-between text-rose-500 font-bold font-mono">
-                  <span>Retrasos:</span>
-                  <span>{kpis.fases.lavanderia.retrasos}</span>
+                <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                  <div className={`h-full rounded-full ${barColor} transition-all duration-700`} style={{ width: `${st.pctCumplimiento}%` }} />
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Fase 4: Calidad */}
-          <div className="bg-zinc-50 dark:bg-zinc-900/60 border border-emerald-500/30 p-3.5 rounded-2xl space-y-2 shadow-xs">
-            <div className="flex items-center justify-between text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-              <span>04. LABORATORIO</span>
-              <span className="font-mono text-emerald-700 dark:text-emerald-300">{kpis.fases.calidad.pct}%</span>
-            </div>
-            <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
-              {kpis.fases.calidad.count} <span className="text-[10px] font-normal text-zinc-500">OPs</span>
-            </div>
-            <div className="space-y-1 pt-1 border-t border-zinc-200/60 dark:border-zinc-800/60 text-[10px] text-zinc-500 dark:text-zinc-400">
-              <div className="flex justify-between font-mono">
-                <span>Metros:</span>
-                <span className="font-bold text-zinc-700 dark:text-zinc-300">{kpis.fases.calidad.metros.toLocaleString()}m</span>
-              </div>
-              {kpis.fases.calidad.retrasos > 0 && (
-                <div className="flex justify-between text-rose-500 font-bold font-mono">
-                  <span>Retrasos:</span>
-                  <span>{kpis.fases.calidad.retrasos}</span>
+                <div className="space-y-1 pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800/70 text-[10px] text-zinc-500 dark:text-zinc-400">
+                  <div className="flex justify-between font-mono">
+                    <span>A tiempo (≤3d):</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">{st.aTiempo}</span>
+                  </div>
+                  <div className="flex justify-between font-mono">
+                    <span>Retrasos (&gt;3d):</span>
+                    <span className={`font-bold ${st.retrasos > 0 ? 'text-rose-500' : 'text-zinc-700 dark:text-zinc-300'}`}>
+                      {st.retrasos}
+                    </span>
+                  </div>
+                  <div className="flex justify-between font-mono">
+                    <span>Prom. días:</span>
+                    <span className="font-bold text-zinc-700 dark:text-zinc-300">{st.leadTimeDias}d</span>
+                  </div>
+                  <div className="flex justify-between font-mono">
+                    <span>Metros:</span>
+                    <span className="font-bold text-zinc-700 dark:text-zinc-300">{st.metros.toLocaleString()}m</span>
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Fase 5: Evaluado */}
-          <div className="bg-zinc-50 dark:bg-zinc-900/60 border border-purple-500/30 p-3.5 rounded-2xl space-y-2 shadow-xs">
-            <div className="flex items-center justify-between text-[10px] font-bold text-purple-600 dark:text-purple-400">
-              <span>05. EVALUADO</span>
-              <span className="font-mono text-purple-700 dark:text-purple-300">{kpis.fases.evaluado.pct}%</span>
-            </div>
-            <div className="text-2xl font-black font-mono text-purple-600 dark:text-purple-400">
-              {kpis.fases.evaluado.count} <span className="text-[10px] font-normal text-zinc-500">OPs</span>
-            </div>
-            <div className="space-y-1 pt-1 border-t border-zinc-200/60 dark:border-zinc-800/60 text-[10px] text-zinc-500 dark:text-zinc-400">
-              <div className="flex justify-between font-mono">
-                <span>Metros:</span>
-                <span className="font-bold text-zinc-700 dark:text-zinc-300">{kpis.fases.evaluado.metros.toLocaleString()}m</span>
-              </div>
-              {kpis.fases.evaluado.retrasos > 0 && (
-                <div className="flex justify-between text-rose-500 font-bold font-mono">
-                  <span>Retrasos:</span>
-                  <span>{kpis.fases.evaluado.retrasos}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Fase 6: Finalizado */}
-          <div className="bg-zinc-950 text-white dark:bg-zinc-900 border border-zinc-900 dark:border-zinc-700 p-3.5 rounded-2xl space-y-2 shadow-md">
-            <div className="flex items-center justify-between text-[10px] font-bold text-zinc-400">
-              <span>06. LIBERADOS</span>
-              <span className="font-mono text-emerald-400">{kpis.fases.finalizado.pct}%</span>
-            </div>
-            <div className="text-2xl font-black font-mono text-emerald-400">
-              {kpis.fases.finalizado.count} <span className="text-[10px] font-normal text-zinc-400">OPs</span>
-            </div>
-            <div className="space-y-1 pt-1 border-t border-zinc-800 text-[10px] text-zinc-400">
-              <div className="flex justify-between font-mono">
-                <span>Metros:</span>
-                <span className="font-bold text-white">{kpis.fases.finalizado.metros.toLocaleString()}m</span>
-              </div>
-              <div className="flex justify-between text-emerald-400 font-bold font-mono">
-                <span>Evacuadas:</span>
-                <span>{kpis.pctEvacuacion}%</span>
-              </div>
-            </div>
-          </div>
-
+              </button>
+            );
+          })}
         </div>
 
       </div>

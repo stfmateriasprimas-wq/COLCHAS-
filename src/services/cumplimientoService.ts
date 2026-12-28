@@ -1,6 +1,20 @@
 import { SolicitudColcha, SectorType } from '../types';
 import { parseColombianDate } from './slaCalculator';
 
+export interface FaseCumplimientoStats {
+  count: number;
+  metros: number;
+  rollos: number;
+  aTiempo: number;
+  retrasos: number;
+  pct: number;             // Participación % dentro del circuito
+  pctCumplimiento: number; // % de cumplimiento SLA propio de esta área
+  leadTimeDias: number;    // Promedio de días hábiles en esta área
+  aprobados: number;
+  rechazados: number;
+  pctCalidad: number;      // % aprobación técnica en esta área
+}
+
 export interface CumplimientoMetrics {
   totalOps: number;
   totalMetros: number;
@@ -27,14 +41,14 @@ export interface CumplimientoMetrics {
   otifCount: number;
   pctOtif: number;
 
-  // 4. Cobertura por Fases (6 Etapas Oficiales)
+  // 4. Cobertura y Cumplimiento por Área (6 Etapas Oficiales)
   fases: {
-    preSolicitud: { count: number; metros: number; retrasos: number; pct: number };
-    solicitado: { count: number; metros: number; retrasos: number; pct: number };
-    lavanderia: { count: number; metros: number; retrasos: number; pct: number };
-    calidad: { count: number; metros: number; retrasos: number; pct: number };
-    evaluado: { count: number; metros: number; retrasos: number; pct: number };
-    finalizado: { count: number; metros: number; retrasos: number; pct: number };
+    preSolicitud: FaseCumplimientoStats;
+    solicitado: FaseCumplimientoStats;
+    lavanderia: FaseCumplimientoStats;
+    calidad: FaseCumplimientoStats;
+    evaluado: FaseCumplimientoStats;
+    finalizado: FaseCumplimientoStats;
   };
 
   // 5. Cobertura de Evacuación (Finalizadas vs Activas)
@@ -86,13 +100,22 @@ export function calculateCumplimientoMetrics(solicitudes: SolicitudColcha[]): Cu
   let enProceso = 0;
   let otifCount = 0;
 
-  const fasesData: Record<SectorType, { count: number; metros: number; retrasos: number }> = {
-    PRE_SOLICITUD: { count: 0, metros: 0, retrasos: 0 },
-    SOLICITADO: { count: 0, metros: 0, retrasos: 0 },
-    LAVANDERIA: { count: 0, metros: 0, retrasos: 0 },
-    CALIDAD: { count: 0, metros: 0, retrasos: 0 },
-    EVALUADO: { count: 0, metros: 0, retrasos: 0 },
-    FINALIZADO: { count: 0, metros: 0, retrasos: 0 }
+  const fasesData: Record<SectorType, {
+    count: number;
+    metros: number;
+    rollos: number;
+    aTiempo: number;
+    retrasos: number;
+    sumaDias: number;
+    aprobados: number;
+    rechazados: number;
+  }> = {
+    PRE_SOLICITUD: { count: 0, metros: 0, rollos: 0, aTiempo: 0, retrasos: 0, sumaDias: 0, aprobados: 0, rechazados: 0 },
+    SOLICITADO: { count: 0, metros: 0, rollos: 0, aTiempo: 0, retrasos: 0, sumaDias: 0, aprobados: 0, rechazados: 0 },
+    LAVANDERIA: { count: 0, metros: 0, rollos: 0, aTiempo: 0, retrasos: 0, sumaDias: 0, aprobados: 0, rechazados: 0 },
+    CALIDAD: { count: 0, metros: 0, rollos: 0, aTiempo: 0, retrasos: 0, sumaDias: 0, aprobados: 0, rechazados: 0 },
+    EVALUADO: { count: 0, metros: 0, rollos: 0, aTiempo: 0, retrasos: 0, sumaDias: 0, aprobados: 0, rechazados: 0 },
+    FINALIZADO: { count: 0, metros: 0, rollos: 0, aTiempo: 0, retrasos: 0, sumaDias: 0, aprobados: 0, rechazados: 0 }
   };
 
   solicitudes.forEach(item => {
@@ -145,12 +168,22 @@ export function calculateCumplimientoMetrics(solicitudes: SolicitudColcha[]): Cu
       otifCount++;
     }
 
-    // Fases de producción
+    // Fases de producción (medición individual completa por área)
     const targetFase = fasesData[item.estado] ? item.estado : 'SOLICITADO';
-    fasesData[targetFase].count++;
-    fasesData[targetFase].metros += metros;
+    const bucket = fasesData[targetFase];
+    bucket.count++;
+    bucket.metros += metros;
+    bucket.rollos += rollos;
+    bucket.sumaDias += dias;
     if (isActivaConRetraso) {
-      fasesData[targetFase].retrasos++;
+      bucket.retrasos++;
+    } else {
+      bucket.aTiempo++;
+    }
+    if (isAprobado || isAprobadoGama || isFinSinRechazo) {
+      bucket.aprobados++;
+    } else if (isRechazado) {
+      bucket.rechazados++;
     }
   });
 
@@ -186,6 +219,25 @@ export function calculateCumplimientoMetrics(solicitudes: SolicitudColcha[]): Cu
 
   const pctEvacuacion = totalOps > 0 ? Math.round((totalFinalizadas / totalOps) * 1000) / 10 : 0;
   const calcPct = (cnt: number) => totalOps > 0 ? Math.round((cnt / totalOps) * 100) : 0;
+  const buildFaseStats = (b: typeof fasesData.SOLICITADO): FaseCumplimientoStats => {
+    const pctCumplimiento = b.count > 0 ? Math.round((b.aTiempo / b.count) * 1000) / 10 : 100;
+    const leadTimeDias = b.count > 0 ? Math.round((b.sumaDias / b.count) * 10) / 10 : 0;
+    const decididosFase = b.aprobados + b.rechazados;
+    const pctCalidad = decididosFase > 0 ? Math.round((b.aprobados / decididosFase) * 1000) / 10 : 100;
+    return {
+      count: b.count,
+      metros: b.metros,
+      rollos: b.rollos,
+      aTiempo: b.aTiempo,
+      retrasos: b.retrasos,
+      pct: calcPct(b.count),
+      pctCumplimiento,
+      leadTimeDias,
+      aprobados: b.aprobados,
+      rechazados: b.rechazados,
+      pctCalidad
+    };
+  };
 
   return {
     totalOps,
@@ -207,12 +259,12 @@ export function calculateCumplimientoMetrics(solicitudes: SolicitudColcha[]): Cu
     otifCount,
     pctOtif,
     fases: {
-      preSolicitud: { ...fasesData.PRE_SOLICITUD, pct: calcPct(fasesData.PRE_SOLICITUD.count) },
-      solicitado: { ...fasesData.SOLICITADO, pct: calcPct(fasesData.SOLICITADO.count) },
-      lavanderia: { ...fasesData.LAVANDERIA, pct: calcPct(fasesData.LAVANDERIA.count) },
-      calidad: { ...fasesData.CALIDAD, pct: calcPct(fasesData.CALIDAD.count) },
-      evaluado: { ...fasesData.EVALUADO, pct: calcPct(fasesData.EVALUADO.count) },
-      finalizado: { ...fasesData.FINALIZADO, pct: calcPct(fasesData.FINALIZADO.count) }
+      preSolicitud: buildFaseStats(fasesData.PRE_SOLICITUD),
+      solicitado: buildFaseStats(fasesData.SOLICITADO),
+      lavanderia: buildFaseStats(fasesData.LAVANDERIA),
+      calidad: buildFaseStats(fasesData.CALIDAD),
+      evaluado: buildFaseStats(fasesData.EVALUADO),
+      finalizado: buildFaseStats(fasesData.FINALIZADO)
     },
     totalFinalizadas,
     totalActivas,
