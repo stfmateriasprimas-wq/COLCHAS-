@@ -520,7 +520,6 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
                 : 'bg-rose-500';
 
             if (card.isFinal) {
-              const globalGapPct = Math.round((100 - areaKpis.pctCumplimientoSla) * 10) / 10;
               return (
                 <button
                   key={card.estado}
@@ -545,15 +544,15 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
                     <span className="text-[10px] font-mono text-zinc-400">{st.pct}% circ.</span>
                   </div>
 
-                  {/* Etiqueta de OPs retrasadas que faltan para 100% */}
+                  {/* Etiqueta de OPs activas en Alerta SLA del circuito */}
                   <div className="flex items-center">
                     {areaKpis.opsConRetraso > 0 ? (
                       <span className="w-full text-center font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">
-                        {areaKpis.opsConRetraso} retrasos circ. (-{globalGapPct}% al 100%)
+                        {areaKpis.opsConRetraso} OPs en Alerta Global
                       </span>
                     ) : (
                       <span className="w-full text-center font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                        0 retrasos · Circuito 100%
+                        0 en Alerta · Circuito 100%
                       </span>
                     )}
                   </div>
@@ -611,25 +610,25 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
                   <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">{st.pct}% circ.</span>
                 </div>
 
-                {/* Etiqueta de OPs en retraso que afectan llegar al 100% */}
+                {/* Etiqueta exacta de OPs en Alerta SLA en esta área (sincronizada 1:1 con Central de Alertas) */}
                 <div className="flex items-center">
                   {card.estado === 'EVALUADO' ? (
                     <span
                       className="w-full text-center font-mono text-[9.5px] font-extrabold px-2 py-0.5 rounded-md bg-purple-500/12 text-purple-700 dark:text-purple-300 border border-purple-500/30"
-                      title="Las OPs en EVALUADO Y ENVIADO ya fueron auditadas y están exentas de alertas SLA"
+                      title="Las OPs en EVALUADO Y ENVIADO están exentas del módulo oficial de Alertas SLA"
                     >
-                      Exenta de alertas · {st.pctCalidad}% OK
+                      0 OPs en Alerta · Exenta
                     </span>
                   ) : st.retrasos > 0 ? (
                     <span
                       className="w-full text-center font-mono text-[9.5px] font-extrabold px-2 py-0.5 rounded-md bg-rose-500/12 text-rose-600 dark:text-rose-300 border border-rose-500/30"
-                      title={`${st.retrasos} OP(s) retrasadas impiden llegar al 100% del área (impacto de -${impactoGlobalPct}% en el cumplimiento global)`}
+                      title={`Cantidad real de OPs de ${card.title} presentes actualmente en la Central de Alertas SLA`}
                     >
-                      {st.retrasos} {st.retrasos === 1 ? 'OP retrasada' : 'OPs retrasadas'} (-{impactoGlobalPct}% glob.)
+                      {st.retrasos} {st.retrasos === 1 ? 'OP en Alerta' : 'OPs en Alerta'}
                     </span>
                   ) : (
                     <span className="w-full text-center font-mono text-[9.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                      0 retrasos · Área al 100%
+                      0 en Alerta · Área al 100%
                     </span>
                   )}
                 </div>
@@ -694,59 +693,66 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto no-scrollbar">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono">
-                  <th className="pb-2.5">OP / REF</th>
-                  <th className="pb-2.5">TELA / COLOR</th>
-                  <th className="pb-2.5">ESTADO ACTUAL</th>
-                  <th className="pb-2.5">TIEMPO HÁBIL</th>
-                  <th className="pb-2.5">EXCESO SLA</th>
-                  <th className="pb-2.5 text-right">ACCIÓN</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60 font-medium">
-                {opsEnRiesgo.slice(0, 10).map((opItem) => {
-                  const exceso = Math.max(0, (opItem.diasHabiles || 0) - 3);
-                  return (
-                    <tr key={opItem.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors">
-                      <td className="py-2.5">
-                        <span className="font-mono font-bold text-zinc-900 dark:text-white block">#{opItem.op}</span>
-                        <span className="text-[10px] text-zinc-500 font-mono">{opItem.referencia || 'SIN REF'}</span>
-                      </td>
-                      <td className="py-2.5">
-                        <span className="font-bold text-zinc-800 dark:text-zinc-200 block">{opItem.tela}</span>
-                        <span className="text-[10px] text-zinc-500">{opItem.color || 'ESTÁNDAR'}</span>
-                      </td>
-                      <td className="py-2.5">
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300/80 dark:border-zinc-700">
-                          {opItem.estado}
-                        </span>
-                      </td>
-                      <td className="py-2.5 font-mono text-zinc-700 dark:text-zinc-300">
-                        {opItem.diasHabiles} días hábiles
-                      </td>
-                      <td className="py-2.5 font-mono font-bold text-rose-600 dark:text-rose-400">
-                        +{exceso} días de exceso
-                      </td>
-                      <td className="py-2.5 text-right">
-                        {onViewDetail && (
-                          <button
-                            type="button"
-                            onClick={() => onViewDetail(opItem)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
-                          >
-                            <Eye className="w-3 h-3" />
-                            <span>Ver Ficha</span>
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="space-y-2">
+            <div className="max-h-[460px] overflow-y-auto overflow-x-auto custom-scroll rounded-2xl border border-zinc-200/80 dark:border-zinc-800">
+              <table className="w-full text-left text-xs">
+                <thead className="sticky top-0 z-10 bg-zinc-50 dark:bg-zinc-950 shadow-2xs">
+                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono">
+                    <th className="py-2.5 px-3">#</th>
+                    <th className="py-2.5 px-3">OP / REF</th>
+                    <th className="py-2.5 px-3">TELA / COLOR</th>
+                    <th className="py-2.5 px-3">ESTADO ACTUAL</th>
+                    <th className="py-2.5 px-3">TIEMPO HÁBIL</th>
+                    <th className="py-2.5 px-3">EXCESO SLA</th>
+                    <th className="py-2.5 px-3 text-right">ACCIÓN</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60 font-medium">
+                  {opsEnRiesgo.map((opItem, idx) => {
+                    const exceso = Math.max(0, (opItem.diasHabiles || 0) - 3);
+                    return (
+                      <tr key={opItem.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors">
+                        <td className="py-2.5 px-3 font-mono text-[10px] text-zinc-400">{idx + 1}</td>
+                        <td className="py-2.5 px-3">
+                          <span className="font-mono font-bold text-zinc-900 dark:text-white block">#{opItem.op}</span>
+                          <span className="text-[10px] text-zinc-500 font-mono">{opItem.referencia || 'SIN REF'}</span>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className="font-bold text-zinc-800 dark:text-zinc-200 block">{opItem.tela}</span>
+                          <span className="text-[10px] text-zinc-500">{opItem.color || 'ESTÁNDAR'}</span>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300/80 dark:border-zinc-700">
+                            {opItem.estado}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 font-mono text-zinc-700 dark:text-zinc-300">
+                          {opItem.diasHabiles} días hábiles
+                        </td>
+                        <td className="py-2.5 px-3 font-mono font-bold text-rose-600 dark:text-rose-400">
+                          +{exceso} días de exceso
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          {onViewDetail && (
+                            <button
+                              type="button"
+                              onClick={() => onViewDetail(opItem)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" />
+                              <span>Ver Ficha</span>
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 flex items-center justify-between px-1">
+              <span>Mostrando todas las <strong className="text-zinc-900 dark:text-white">{opsEnRiesgo.length} OPs reales</strong> en alerta SLA {activeStageLabel ? `para ${activeStageLabel}` : 'del circuito'}</span>
+            </div>
           </div>
         )}
 
