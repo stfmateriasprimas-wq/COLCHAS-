@@ -257,10 +257,19 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
                 <span className="font-mono font-bold text-rose-600 dark:text-rose-400 text-sm">{kpis.opsConRetraso} OPs</span>
               </div>
             </div>
-            <div className="mt-2 text-center">
-              <span className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
+            <div className="mt-2 text-center space-y-1">
+              <span className="text-[10.5px] text-zinc-500 dark:text-zinc-400 block">
                 Lead Time Promedio: <strong className="font-mono text-zinc-900 dark:text-white">{kpis.leadTimePromedioDias} días</strong> (~{kpis.leadTimePromedioHoras}h hábiles)
               </span>
+              {kpis.opsConRetraso > 0 ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-[10px] font-mono font-bold text-rose-600 dark:text-rose-400">
+                  {kpis.opsConRetraso} OPs en retraso (-{Math.round((100 - displaySlaPct) * 10) / 10}% para 100%)
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  0 retrasos · Meta al 100%
+                </span>
+              )}
             </div>
           </div>
 
@@ -510,6 +519,7 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
                 : 'bg-rose-500';
 
             if (card.isFinal) {
+              const globalGapPct = Math.round((100 - areaKpis.pctCumplimientoSla) * 10) / 10;
               return (
                 <button
                   key={card.estado}
@@ -534,6 +544,19 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
                     <span className="text-[10px] font-mono text-zinc-400">{st.pct}% circ.</span>
                   </div>
 
+                  {/* Etiqueta de OPs retrasadas que faltan para 100% */}
+                  <div className="flex items-center">
+                    {areaKpis.opsConRetraso > 0 ? (
+                      <span className="w-full text-center font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                        {areaKpis.opsConRetraso} retrasos circ. (-{globalGapPct}% al 100%)
+                      </span>
+                    ) : (
+                      <span className="w-full text-center font-mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        0 retrasos · Circuito 100%
+                      </span>
+                    )}
+                  </div>
+
                   <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
                     <div className="h-full rounded-full bg-emerald-400 transition-all duration-700" style={{ width: `${areaKpis.pctEvacuacion}%` }} />
                   </div>
@@ -555,6 +578,10 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
                 </button>
               );
             }
+
+            const impactoGlobalPct = areaKpis.totalOps > 0
+              ? Math.round((st.retrasos / areaKpis.totalOps) * 1000) / 10
+              : 0;
 
             return (
               <button
@@ -581,6 +608,22 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
                     {st.count} <span className="text-[10px] font-normal text-zinc-500">OPs</span>
                   </div>
                   <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">{st.pct}% circ.</span>
+                </div>
+
+                {/* Etiqueta de OPs en retraso que afectan llegar al 100% */}
+                <div className="flex items-center">
+                  {st.retrasos > 0 ? (
+                    <span
+                      className="w-full text-center font-mono text-[9.5px] font-extrabold px-2 py-0.5 rounded-md bg-rose-500/12 text-rose-600 dark:text-rose-300 border border-rose-500/30"
+                      title={`${st.retrasos} OP(s) retrasadas impiden llegar al 100% del área (impacto de -${impactoGlobalPct}% en el cumplimiento global)`}
+                    >
+                      {st.retrasos} {st.retrasos === 1 ? 'OP retrasada' : 'OPs retrasadas'} (-{impactoGlobalPct}% glob.)
+                    </span>
+                  ) : (
+                    <span className="w-full text-center font-mono text-[9.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                      0 retrasos · Área al 100%
+                    </span>
+                  )}
                 </div>
 
                 <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
