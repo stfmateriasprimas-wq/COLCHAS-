@@ -9,13 +9,6 @@ export { getOpStatusOverride, saveOpStatusOverride, clearOpStatusOverride };
 
 export const SPREADSHEET_ID = "1jTM8OG2u3bO9Cyrlyn3DJSnGcyLOzA8EWwxwOyWgXdc";
 
-/**
- * Bandera maestra de pausa del envío automático de alertas SLA por correo
- * En pausa a partir de hoy hasta nueva orden por revisión de trazabilidad.
- */
-export const PAUSAR_ENVIO_AUTOMATICO_ALERTAS = true;
-export const BACKUP_SPREADSHEET_ID = "1qb9unBiGpV3QHgRtHonAAeyN0M8EQ4QhCan1Bnywx3M";
-
 // URL Oficial de la API Google Apps Script implementada
 export const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPzWgqNjyaZInas8f5wU-G2CGiBE0QdpqiaNHxes0zdxRIBm7dP1yrOXjQfO2WGOKj/exec";
 
@@ -346,10 +339,6 @@ export async function sendAppsScriptPost(
       };
     }
   }
-}
-
-export async function deleteOrConsumeMonitoreoOpFromSheets(op: string): Promise<void> {
-  await sendAppsScriptPost('DELETE_MONITOREO_OP', { op });
 }
 
 /**
@@ -1884,11 +1873,6 @@ export async function fetchMonitoreoSheet(): Promise<MonitoreoItem[]> {
   return INITIAL_MONITOREO_DATA.filter(item => !isConsumedOp(item.op));
 }
 
-export async function deleteOrConsumeMonitoreoOp(op: string): Promise<void> {
-  markMonitoreoOpAsConsumed(op);
-  await deleteOrConsumeMonitoreoOpFromSheets(op);
-}
-
 /**
  * =========================================================================
  * POST ACTIONS: CREAR, TRANSFERIR, DICTAMINAR Y SINCRONIZAR
@@ -2017,30 +2001,6 @@ export async function pushSolicitudToSheets(payload: Partial<SolicitudColcha> & 
   };
 }
 
-export async function sendOpEmailNotification(
-  opData: Partial<SolicitudColcha>, 
-  recipients: string[]
-): Promise<{ success: boolean; message: string }> {
-  const origin = typeof window !== 'undefined' && window.location.origin && !window.location.origin.includes('localhost') && !window.location.origin.includes('127.0.0.1')
-    ? window.location.origin
-    : 'https://colchas.vercel.app';
-  const formattedOp = formatOpCode(opData.op || '');
-  const cleanEmailList = Array.from(new Set(recipients.map(e => String(e).trim().toLowerCase()).filter(e => e.includes('@')))).join(', ');
-  
-  const res = await sendAppsScriptPost('SEND_OP_EMAIL', {
-    ...opData,
-    op: formattedOp,
-    recipients: recipients,
-    userEmails: recipients,
-    correoNotificado: cleanEmailList,
-    appUrl: `${origin}/?op=${encodeURIComponent(formattedOp)}&view=public`
-  });
-  return {
-    success: res.success,
-    message: res.message || 'Correo de notificación enviado con éxito'
-  };
-}
-
 /**
  * Actualiza de forma directa la Observación de Lavandería (Columna L: OBSERVACIÓN COLFACTORY)
  * en Google Sheets BASE_DE_DATOS y en el almacenamiento local.
@@ -2136,14 +2096,6 @@ export async function pushTransferToSheets(
     fotoCalidadUrl: cleanBase64 || fotoCalidad,
     foto2Base64: cleanBase64
   });
-}
-
-/**
- * Activa y actualiza la regla de validación de datos en la Columna J (ESTADO)
- * de la hoja BASE_DE_DATOS para incluir la nueva etiqueta 'EVALUADO Y ENVIADO'.
- */
-export async function activateEvaluadoDropdownInSheets(): Promise<{ success: boolean; message: string }> {
-  return await sendAppsScriptPost('ACTIVATE_EVALUADO_DROPDOWN', {});
 }
 
 export async function pushDictamenToSheets(
@@ -2442,17 +2394,6 @@ export async function uploadMissingOpPhotos(
 }
 
 /**
- * Solicita a Google Apps Script depurar todas las fotos duplicadas en las carpetas de Drive
- * garantizando que cada OP tenga estrictamente sus 2 fotos oficiales.
- */
-export async function cleanDriveDuplicatesFromSheets(): Promise<{ success: boolean; cleanedDuplicates: number }> {
-  const res = await sendAppsScriptPost('CLEAN_DRIVE_DUPLICATES', {});
-  return {
-    success: res.success,
-    cleanedDuplicates: res.data?.cleanedDuplicates || 0
-  };
-}
-
 /**
  * Compresión ultra rápida y ligera en el cliente para fotos desde cámara o galería.
  * Genera imágenes nítidas de ~12KB-20KB que se almacenan y sincronizan al instante
@@ -2923,24 +2864,5 @@ export async function saveOpFinalizadaEdicion(
     fotoPrenda1,
     fotoPrenda2
   };
-}
-
-/**
- * Solicita a Google Apps Script depurar y compactar filas vacías intermedias o fantasma en BASE_DE_DATOS
- */
-export async function cleanEmptyRowsInSheets(): Promise<{ success: boolean; message: string; deletedCount?: number }> {
-  try {
-    const res = await sendAppsScriptPost('CLEAN_EMPTY_ROWS', {});
-    return {
-      success: res.success,
-      message: res.message || 'Filas vacías depuradas con éxito en BASE_DE_DATOS',
-      deletedCount: (res.data as any)?.deletedCount
-    };
-  } catch (err: any) {
-    return {
-      success: false,
-      message: err?.message || 'Error al depurar filas vacías en Google Sheets'
-    };
-  }
 }
 

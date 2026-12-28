@@ -21,56 +21,6 @@ export interface CompactOpQrPayload {
   f2?: string;      // fotoCalidadUrl (HTTP/HTTPS o compacta)
 }
 
-/**
- * Comprime de forma ultra eficiente una imagen base64 a un micro-thumbnail (~450-700 bytes)
- * garantizando que quepa perfectamente dentro del código QR sin sobrecargarlo.
- */
-export function createMicroThumbnail(dataUrl?: string, maxDimension: number = 64, quality: number = 0.35): Promise<string | undefined> {
-  return new Promise((resolve) => {
-    if (!dataUrl || typeof window === 'undefined') return resolve(dataUrl);
-    if (dataUrl.startsWith('http')) return resolve(dataUrl);
-    if (dataUrl.length < 800) return resolve(dataUrl);
-
-    try {
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          let w = img.width;
-          let h = img.height;
-          if (w > h) {
-            if (w > maxDimension) {
-              h = Math.round((h * maxDimension) / w);
-              w = maxDimension;
-            }
-          } else {
-            if (h > maxDimension) {
-              w = Math.round((w * maxDimension) / h);
-              h = maxDimension;
-            }
-          }
-          canvas.width = Math.max(8, w);
-          canvas.height = Math.max(8, h);
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.drawImage(img, 0, 0, w, h);
-            const micro = canvas.toDataURL('image/jpeg', quality);
-            resolve(micro);
-          } else {
-            resolve(dataUrl);
-          }
-        } catch (e) {
-          resolve(dataUrl);
-        }
-      };
-      img.onerror = () => resolve(dataUrl);
-      img.src = dataUrl;
-    } catch (err) {
-      resolve(dataUrl);
-    }
-  });
-}
-
 export const PRODUCTION_PUBLIC_URL = 'https://colchas.vercel.app';
 
 /**

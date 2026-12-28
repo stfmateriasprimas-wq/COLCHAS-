@@ -3,31 +3,6 @@ import { jsPDF } from 'jspdf';
 import { SolicitudColcha } from '../types';
 import { generatePublicTrackingUrl } from './qrTrackingService';
 
-export function exportSolicitudesToExcel(data: SolicitudColcha[], fileName: string = 'Trazabilidad_Colchas_STF.xlsx') {
-  const exportData = data.map((item, index) => ({
-    '#': index + 1,
-    'OP': item.op,
-    'ÁREA': item.areaActual,
-    'REFERENCIA': item.referencia,
-    'TELA': item.tela,
-    'COLOR': item.color,
-    'CÓDIGO MT': item.codigoMt,
-    'ROLLOS': item.rollos,
-    'LOTE': item.lote,
-    'ESTADO': item.estado,
-    'DICTAMEN': item.dictamen,
-    'INSPECTOR / OPERARIO': item.inspector,
-    'FECHA INGRESO': item.fechaCreacion,
-    'DÍAS HÁBILES': item.diasHabiles,
-    'OBSERVACIONES': item.observacionesOperario || ''
-  }));
-
-  const worksheet = XLSX.utils.json_to_sheet(exportData);
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Trazabilidad');
-  XLSX.writeFile(workbook, fileName);
-}
-
 /**
  * Exportar las 14 columnas exactas de la página ALERTAS a formato Excel / CSV
  */
@@ -57,40 +32,6 @@ export function exportAlertasToExcel(data: SolicitudColcha[], fileName: string =
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'ALERTAS');
   XLSX.writeFile(workbook, fileName);
-}
-
-export function getAlertasCsvText(data: SolicitudColcha[]): string {
-  const headers = [
-    'OP', 'REFERENCIA', 'TELA', 'COLOR', 'METROS (MT)', 'AREA ACTUAL',
-    'FECHA SOLICITUD', 'DÍAS HÁBILES EN ÁREA', 'DÍAS RETRASO (>3 DÍAS)',
-    'HORAS HÁBILES', 'SOLICITANTE / RESPONSABLE', 'OBS. OPERARIO',
-    'OBS. LAVANDERÍA', 'FECHA ENVIO REPORTE'
-  ];
-
-  const lines = [headers.map(h => `"${h}"`).join(',')];
-  data.forEach(item => {
-    const excesoSla = Math.max(0, item.diasHabiles - 3);
-    const mtFormatted = item.codigoMt ? (item.codigoMt.includes('MT') ? item.codigoMt : `${item.codigoMt} (${item.rollos * 85} MT)`) : `${item.rollos * 85} MT`;
-    const row = [
-      item.op,
-      item.referencia || 'S/R',
-      item.tela || '',
-      item.color || '',
-      mtFormatted,
-      item.areaActual || '',
-      item.fechaCreacion || '',
-      `${item.diasHabiles} Días`,
-      `+${excesoSla} Días`,
-      `${item.horasEnProceso}h`,
-      item.inspector || '',
-      (item.observacionesOperario || '').replace(/"/g, '""'),
-      (item.observacionesLavanderia || '').replace(/"/g, '""'),
-      ''
-    ];
-    lines.push(row.map(cell => `"${cell}"`).join(','));
-  });
-
-  return lines.join('\n');
 }
 
 /**

@@ -178,60 +178,6 @@ function mapFotosToSqlRecord(op: SolicitudColcha) {
 }
 
 /**
- * Respaldar una única OP en PostgreSQL (Modo silencioso y no bloqueante)
- * Si falla, la operación principal en Google Sheets y Drive NUNCA se detiene.
- */
-export async function backupSingleOpToSql(
-  op: SolicitudColcha,
-  usuarioAccion?: { id?: string; nombre?: string; area?: string }
-): Promise<{ success: boolean; error?: string }> {
-  if (!isSupabaseConfigured() || !supabase) {
-    return { success: false, error: 'Supabase no configurado' };
-  }
-
-  try {
-    const opRecord = mapOpToSqlRecord(op);
-    const fotosRecord = mapFotosToSqlRecord(op);
-
-    // 1. Upsert en stf_colchas_ops
-    const { error: opError } = await supabase
-      .from('stf_colchas_ops')
-      .upsert(opRecord, { onConflict: 'op_codigo' });
-
-    if (opError) {
-      console.warn('[SQL Backup] Error en upsert de OP:', opError);
-      return { success: false, error: opError.message };
-    }
-
-    // 2. Upsert en stf_colchas_fotos
-    const { error: fotoError } = await supabase
-      .from('stf_colchas_fotos')
-      .upsert(fotosRecord, { onConflict: 'op_codigo' });
-
-    if (fotoError) {
-      console.warn('[SQL Backup] Error en upsert de fotos:', fotoError);
-    }
-
-    // 3. Auditoría de transición si viene información de usuario
-    if (usuarioAccion) {
-      await supabase.from('stf_colchas_auditoria').insert({
-        op_codigo: opRecord.op_codigo,
-        estado_nuevo: opRecord.estado,
-        usuario_nombre: usuarioAccion.nombre || 'OPERARIO STF',
-        usuario_id: usuarioAccion.id || 'N/A',
-        area: usuarioAccion.area || opRecord.area_actual,
-        detalles: { dictamen: opRecord.dictamen, fecha: new Date().toISOString() },
-      });
-    }
-
-    return { success: true };
-  } catch (err: any) {
-    console.warn('[SQL Backup] Excepción al respaldar OP individual:', err);
-    return { success: false, error: err?.message || 'Error de red' };
-  }
-}
-
-/**
  * Sincronización Masiva: Lee todas las OPs cargadas de Google Sheets y las
  * respalda en bloque en Supabase PostgreSQL.
  */
