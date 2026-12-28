@@ -17,6 +17,8 @@ import {
   FaseCumplimientoStats
 } from '../../services/cumplimientoService';
 import { SectorType } from '../../types';
+import { buildCumplimientoAnalytics } from '../../services/cumplimientoAnalyticsService';
+import { AreaRendimientoPanel } from './AreaRendimientoPanel';
 
 interface CumplimientoViewProps {
   solicitudes: SolicitudColcha[];
@@ -57,6 +59,10 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
   const kpis = useMemo(() => {
     return calculateCumplimientoMetrics(filteredOps);
   }, [filteredOps]);
+
+  const areaAnalytics = useMemo(() => {
+    return buildCumplimientoAnalytics(solicitudes, rangeOps, timeRange, stageFilter);
+  }, [solicitudes, rangeOps, timeRange, stageFilter]);
 
   const STAGE_META: Record<SectorType, string> = {
     PRE_SOLICITUD: '01. PRESOLICITUD ZF',
@@ -663,6 +669,14 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
         </div>
 
       </div>
+
+      {/* 4B. SECCIÓN AUTOMATIZADA: RENDIMIENTO & GRÁFICOS REALES ENLAZADOS AL ÁREA Y VENTANA */}
+      <AreaRendimientoPanel
+        analytics={areaAnalytics}
+        onSelectStage={setStageFilter}
+        onSelectTimeRange={setTimeRange}
+        onViewDetail={onViewDetail}
+      />
 
       {/* 5. SECCIÓN: RADAR DE ACCIÓN INMEDIATA - OPS CON RETRASO EN RIESGO */}
       <div className="bg-white dark:bg-[#0c1017] border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-4 text-zinc-950 dark:text-white transition-colors duration-200">

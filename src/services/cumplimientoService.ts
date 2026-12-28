@@ -72,12 +72,12 @@ export function filterSolicitudesByRange(
   const maxDays = range === '7D' ? 7 : range === '15D' ? 15 : 30;
 
   return solicitudes.filter(item => {
-    if (!item.fechaCreacion) return true;
+    if (!item.fechaCreacion || !item.fechaCreacion.trim()) return false;
     const itemDate = parseColombianDate(item.fechaCreacion);
-    if (isNaN(itemDate.getTime()) || itemDate.getTime() === 0) return true;
-    
+    if (isNaN(itemDate.getTime()) || itemDate.getTime() === 0) return false;
+
     const diffDays = (now.getTime() - itemDate.getTime()) / (1000 * 3600 * 24);
-    return diffDays <= maxDays;
+    return diffDays >= -1 && diffDays <= maxDays;
   });
 }
 
