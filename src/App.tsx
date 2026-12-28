@@ -1400,7 +1400,7 @@ export function App() {
   const alertCount = solicitudes.filter(isOpEnAlertaSla).length;
   const liveCumplimientoPct = (() => {
     if (solicitudes.length > 0) {
-      const sinRetraso = solicitudes.filter(s => s.estado === 'FINALIZADO' || !s.tieneRetraso).length;
+      const sinRetraso = solicitudes.filter(s => !isOpEnAlertaSla(s)).length;
       return Math.round((sinRetraso / solicitudes.length) * 100);
     }
     return 73;

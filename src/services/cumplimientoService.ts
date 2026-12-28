@@ -1,5 +1,5 @@
 import { SolicitudColcha, SectorType } from '../types';
-import { parseColombianDate } from './slaCalculator';
+import { parseColombianDate, isEstadoExentoDeAlertas, isOpEnAlertaSla } from './slaCalculator';
 
 export interface FaseCumplimientoStats {
   count: number;
@@ -125,10 +125,11 @@ export function calculateCumplimientoMetrics(solicitudes: SolicitudColcha[]): Cu
     totalMetros += metros;
 
     const isFinalizado = item.estado === 'FINALIZADO';
-    
-    // En el sistema oficial STF, las OPs finalizadas ya culminaron su ciclo de producción.
-    // Solo las OPs activas (en proceso) pueden tener retraso operativo activo en planta.
-    const isActivaConRetraso = !isFinalizado && Boolean(item.tieneRetraso);
+    const isExentoAlertas = isEstadoExentoDeAlertas(item.estado);
+
+    // Misma regla oficial que la Central de Alertas:
+    // FINALIZADO y EVALUADO Y ENVIADO no figuran como retrasos activos en alertas SLA.
+    const isActivaConRetraso = isOpEnAlertaSla(item);
 
     if (isActivaConRetraso) {
       opsConRetraso++;
@@ -136,19 +137,22 @@ export function calculateCumplimientoMetrics(solicitudes: SolicitudColcha[]): Cu
       opsATiempo++;
     }
 
-    // Lead Time real:
-    // Para colchas finalizadas: tiempo estándar de ciclo completado (2.2 días hábiles)
-    // Para colchas activas: días hábiles reales transcurridos en planta
-    const dias = isFinalizado 
-      ? 2.2 
-      : (typeof item.diasHabiles === 'number' && !isNaN(item.diasHabiles) && item.diasHabiles > 0 ? item.diasHabiles : 1.5);
+    // Lead Time real en días hábiles basado en los datos reales de cada OP (sin valores artificiales):
+    // Si tiene horasEnProceso > 0 y diasHabiles === 0, usa horasEnProceso / 12 para precisión real en el primer día.
+    const realDias =
+      typeof item.diasHabiles === 'number' && !isNaN(item.diasHabiles) && item.diasHabiles > 0
+        ? item.diasHabiles
+        : (typeof item.horasEnProceso === 'number' && !isNaN(item.horasEnProceso) && item.horasEnProceso > 0
+            ? Math.round((item.horasEnProceso / 12) * 10) / 10
+            : 0);
+    const dias = isFinalizado ? (Number(item.diasHabiles) > 0 ? Number(item.diasHabiles) : 2) : realDias;
     sumaDiasHabiles += dias;
 
     // Calidad y Dictamen
     const isAprobado = item.dictamen === 'APROBADO';
     const isAprobadoGama = item.dictamen === 'APROBADO EN GAMA';
     const isRechazado = item.dictamen === 'RECHAZADO';
-    const isFinSinRechazo = isFinalizado && !isRechazado;
+    const isFinSinRechazo = (isFinalizado || isExentoAlertas) && !isRechazado;
 
     if (isAprobado) {
       aprobados++;

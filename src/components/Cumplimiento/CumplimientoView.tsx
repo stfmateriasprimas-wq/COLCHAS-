@@ -9,6 +9,7 @@ import { SolicitudColcha, KpiMetrics } from '../../types';
 import { UsuarioSTF } from '../../services/authService';
 import { SubNavTabs } from '../Navigation/SubNavTabs';
 import { TabType } from '../Navigation';
+import { isOpEnAlertaSla } from '../../services/slaCalculator';
 import { 
   calculateCumplimientoMetrics, 
   filterSolicitudesByRange, 
@@ -67,15 +68,15 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
   };
   const activeStageLabel = stageFilter !== 'ALL' ? (STAGE_META[stageFilter as SectorType] || stageFilter) : null;
 
-  // Lista de OPs en riesgo activo en planta para acción inmediata
+  // Lista de OPs en riesgo activo en planta (coincide 100% con Central de Alertas SLA)
   const opsEnRiesgo = useMemo(() => {
     return filteredOps
-      .filter(s => s.estado !== 'FINALIZADO' && s.tieneRetraso)
+      .filter(isOpEnAlertaSla)
       .sort((a, b) => (b.diasHabiles || 0) - (a.diasHabiles || 0));
   }, [filteredOps]);
 
   const inRetrasoCount = useMemo(() => {
-    return solicitudes.filter(s => s.estado !== 'FINALIZADO' && s.tieneRetraso).length;
+    return solicitudes.filter(isOpEnAlertaSla).length;
   }, [solicitudes]);
 
   // Porcentaje según el alcance seleccionado (Global o Solo Activas en Planta)
@@ -612,7 +613,14 @@ export const CumplimientoView: React.FC<CumplimientoViewProps> = ({
 
                 {/* Etiqueta de OPs en retraso que afectan llegar al 100% */}
                 <div className="flex items-center">
-                  {st.retrasos > 0 ? (
+                  {card.estado === 'EVALUADO' ? (
+                    <span
+                      className="w-full text-center font-mono text-[9.5px] font-extrabold px-2 py-0.5 rounded-md bg-purple-500/12 text-purple-700 dark:text-purple-300 border border-purple-500/30"
+                      title="Las OPs en EVALUADO Y ENVIADO ya fueron auditadas y están exentas de alertas SLA"
+                    >
+                      Exenta de alertas · {st.pctCalidad}% OK
+                    </span>
+                  ) : st.retrasos > 0 ? (
                     <span
                       className="w-full text-center font-mono text-[9.5px] font-extrabold px-2 py-0.5 rounded-md bg-rose-500/12 text-rose-600 dark:text-rose-300 border border-rose-500/30"
                       title={`${st.retrasos} OP(s) retrasadas impiden llegar al 100% del área (impacto de -${impactoGlobalPct}% en el cumplimiento global)`}
