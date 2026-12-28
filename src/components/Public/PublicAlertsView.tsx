@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { SolicitudColcha, SectorType } from '../../types';
 import { STFLogo } from '../Common/STFLogo';
-import { formatColombianDisplayDate } from '../../services/slaCalculator';
+import { formatColombianDisplayDate, isOpEnAlertaSla } from '../../services/slaCalculator';
 
 interface PublicAlertsViewProps {
   solicitudes: SolicitudColcha[];
@@ -41,9 +41,9 @@ export const PublicAlertsView: React.FC<PublicAlertsViewProps> = ({
     return () => clearInterval(interval);
   }, [onRefreshData]);
 
-  // Filtrar OPs en alerta con retraso SLA (> 3 días) y no finalizadas
+  // Filtrar OPs en alerta con retraso SLA (> 3 días), excluyendo FINALIZADO y EVALUADO Y ENVIADO
   const opsEnAlerta = useMemo(() => {
-    return solicitudes.filter(s => s.tieneRetraso && s.estado !== 'FINALIZADO');
+    return solicitudes.filter(isOpEnAlertaSla);
   }, [solicitudes]);
 
   // Conteo por áreas

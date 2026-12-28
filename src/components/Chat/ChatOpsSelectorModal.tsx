@@ -4,6 +4,7 @@ import {
   Microscope, Send, CheckCircle2, ChevronRight, Filter 
 } from 'lucide-react';
 import { SolicitudColcha } from '../../types';
+import { isOpEnAlertaSla } from '../../services/slaCalculator';
 import { SmartPhotoDisplay } from '../Common/SmartPhotoDisplay';
 
 interface ChatOpsSelectorModalProps {
@@ -26,9 +27,9 @@ export const ChatOpsSelectorModal: React.FC<ChatOpsSelectorModalProps> = ({
   const [selectedOpForNote, setSelectedOpForNote] = useState<SolicitudColcha | null>(null);
   const [customNote, setCustomNote] = useState('');
 
-  // OPs en retraso SLA (> 3 días)
+  // OPs en retraso SLA (> 3 días), excluye FINALIZADO y EVALUADO Y ENVIADO
   const delayedOps = useMemo(() => {
-    return solicitudes.filter(s => s.tieneRetraso && s.estado !== 'FINALIZADO');
+    return solicitudes.filter(isOpEnAlertaSla);
   }, [solicitudes]);
 
   // OPs en proceso activo

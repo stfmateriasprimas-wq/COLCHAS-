@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { UsuarioSTF, getUsuariosList, syncUsuariosFromSheets } from '../../services/authService';
 import { SolicitudColcha, ChatMessage } from '../../types';
+import { isOpEnAlertaSla } from '../../services/slaCalculator';
 import { chatService } from '../../services/chatService';
 import { notificationService } from '../../services/notificationService';
 import { ChatSidebar } from './ChatSidebar';
@@ -72,9 +73,9 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
     };
   }, [currentUser]);
 
-  // Total de OPs con retraso
+  // Total de OPs con retraso (excluye FINALIZADO y EVALUADO Y ENVIADO)
   const delayedOpsCount = useMemo(() => {
-    return solicitudes.filter(s => s.tieneRetraso && s.estado !== 'FINALIZADO').length;
+    return solicitudes.filter(isOpEnAlertaSla).length;
   }, [solicitudes]);
 
   // Manejador para seleccionar canal o contacto

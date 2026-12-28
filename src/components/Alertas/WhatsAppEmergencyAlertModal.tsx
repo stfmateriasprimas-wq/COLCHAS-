@@ -4,6 +4,7 @@ import {
   ExternalLink, X, Layers, Sparkles, Copy, Check
 } from 'lucide-react';
 import { SolicitudColcha } from '../../types';
+import { isOpEnAlertaSla } from '../../services/slaCalculator';
 import { 
   UsuarioSTF, 
   getUsuariosList, 
@@ -72,9 +73,9 @@ export const WhatsAppEmergencyAlertModal: React.FC<WhatsAppEmergencyAlertModalPr
     });
   }, [usuarios]);
 
-  // Active OPs in delay or alert
+  // Active OPs in delay or alert (excluye FINALIZADO y EVALUADO Y ENVIADO)
   const opsEnAlerta = useMemo(() => {
-    return solicitudes.filter(s => s.tieneRetraso && s.estado !== 'FINALIZADO');
+    return solicitudes.filter(isOpEnAlertaSla);
   }, [solicitudes]);
 
   // Extraer número de OP objetivo si se seleccionó o digitó

@@ -369,3 +369,19 @@ export function calculateWorkingTimeBetween(
     duracionTexto
   };
 }
+
+/**
+ * Estados exentos de figurar en las Alertas SLA del sistema:
+ * FINALIZADO y EVALUADO Y ENVIADO ('EVALUADO') ya completaron auditoría de Calidad.
+ */
+export function isEstadoExentoDeAlertas(estado?: string | null): boolean {
+  const upper = (estado || '').trim().toUpperCase();
+  return upper === 'FINALIZADO' || upper === 'EVALUADO' || upper.includes('EVALUAD');
+}
+
+/**
+ * Determina si una OP debe evidenciarse en las secciones y conteos de Alertas SLA del sistema.
+ */
+export function isOpEnAlertaSla(solicitud: { estado?: string | null; tieneRetraso?: boolean }): boolean {
+  return Boolean(solicitud?.tieneRetraso) && !isEstadoExentoDeAlertas(solicitud?.estado);
+}

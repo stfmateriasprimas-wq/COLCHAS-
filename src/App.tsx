@@ -62,7 +62,7 @@ import {
   INITIAL_SOLICITUDES_DATA 
 } from './services/googleSheetsService';
 import { notificationService } from './services/notificationService';
-import { calculateWorkingDays } from './services/slaCalculator';
+import { calculateWorkingDays, isOpEnAlertaSla } from './services/slaCalculator';
 import { 
   addOpToDeletedHistory, 
   isOpDeleted, 
@@ -607,9 +607,9 @@ export function App() {
         setSolicitudes(mergedLive);
         saveCachedSolicitudes(mergedLive);
 
-        // Sincronización automática de alertas activas hacia la página ALERTAS de Google Sheets
-        const delayedOps = mergedLive.filter(s => s.tieneRetraso && s.estado !== 'FINALIZADO');
-        if (delayedOps.length > 0) {
+        // Sincronización automática de alertas activas hacia la página ALERTAS de Google Sheets (excluye FINALIZADO y EVALUADO Y ENVIADO)
+        const delayedOps = mergedLive.filter(isOpEnAlertaSla);
+        if (mergedLive.length > 0) {
           syncAllAlertasToSheets(delayedOps);
         }
       }
@@ -1135,14 +1135,16 @@ export function App() {
       });
     }
 
+    // Depurar de la hoja ALERTAS cuando pasa a EVALUADO Y ENVIADO o FINALIZADO
+    if ((nuevoEstado === 'FINALIZADO' || nuevoEstado === 'EVALUADO') && opNumber) {
+      removeOpFromAlertasSheet(opNumber);
+    }
+
     // Alertas sonoras y sincronización con Google Sheets
     if (nuevoEstado === 'FINALIZADO') {
       try {
         notificationService.playAlertSound('EXITO');
       } catch (e) {}
-      if (opNumber) {
-        removeOpFromAlertasSheet(opNumber);
-      }
 
       // Automatización: Abrir de inmediato el modal de impresión de la etiqueta final (Fase 2 / Finalizado) en 0 ms
       const finalizedItem = nextTransList.find(s => s.id === solicitudId || s.op === opNumber) || targetItem;
@@ -1394,8 +1396,8 @@ export function App() {
     );
   }
 
-  // Cálculo dinámico para insignias del menú lateral (Sidebar)
-  const alertCount = solicitudes.filter(s => s.tieneRetraso && s.estado !== 'FINALIZADO').length;
+  // Cálculo dinámico para insignias del menú lateral (Sidebar) — excluye FINALIZADO y EVALUADO Y ENVIADO
+  const alertCount = solicitudes.filter(isOpEnAlertaSla).length;
   const liveCumplimientoPct = (() => {
     if (solicitudes.length > 0) {
       const sinRetraso = solicitudes.filter(s => s.estado === 'FINALIZADO' || !s.tieneRetraso).length;

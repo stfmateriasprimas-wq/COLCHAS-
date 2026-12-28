@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { UsuarioSTF } from '../../services/authService';
 import { ChatMessage, SolicitudColcha } from '../../types';
+import { isOpEnAlertaSla } from '../../services/slaCalculator';
 import { chatService, WORKGROUPS_STF, ChatWorkgroup } from '../../services/chatService';
 
 interface ChatSidebarProps {
@@ -75,9 +76,9 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
     onSelectCanal(canalId, title);
   };
 
-  // Conteo de OPs con retraso SLA
+  // Conteo de OPs con retraso SLA (excluye FINALIZADO y EVALUADO Y ENVIADO)
   const delayedOpsCount = useMemo(() => {
-    return solicitudes.filter(s => s.tieneRetraso && s.estado !== 'FINALIZADO').length;
+    return solicitudes.filter(isOpEnAlertaSla).length;
   }, [solicitudes]);
 
   // Mensajes no leídos en canal General

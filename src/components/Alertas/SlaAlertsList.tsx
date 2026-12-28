@@ -1,22 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  AlertTriangle, Clock, Send, ChevronRight, Search, 
+import {
+  AlertTriangle, Clock, Send, ChevronRight, Search,
   CheckCircle2, Users, ChevronUp, ChevronDown, Mail,
   RefreshCw, FileSpreadsheet, Eye, Trash2, Sparkles,
   Plane, Droplets, Check, ShieldCheck, Layers, CheckSquare, Square,
   ExternalLink, Download, Settings, MessageSquare
 } from 'lucide-react';
 import { SolicitudColcha } from '../../types';
+import { isOpEnAlertaSla } from '../../services/slaCalculator';
 import { SubNavTabs } from '../Navigation/SubNavTabs';
 import { FloatingScrollPill } from '../Common/FloatingScrollPill';
 import { TabType } from '../Navigation';
 import { UsuarioSTF, isAdminUser } from '../../services/authService';
-import { 
+import {
   SPREADSHEET_ID,
   sendAutomatedAlertsEmail,
   getAppsScriptUrl,
-  syncAllAlertasToSheets, 
-  removeOpFromAlertasSheet, 
+  syncAllAlertasToSheets,
+  removeOpFromAlertasSheet,
   pushAlertsNotificationReportToSheets
 } from '../../services/googleSheetsService';
 import { exportAlertasToExcel } from '../../services/exportService';
@@ -36,7 +37,7 @@ interface SlaAlertsListProps {
   onSyncWithSheets?: () => Promise<void>;
 }
 
-type AreaFilterType = 'CONSOLIDADO' | 'SOLICITADOS' | 'LAVANDERIA' | 'PRE_SOLICITUD' | 'CALIDAD' | 'EVALUADO';
+type AreaFilterType = 'CONSOLIDADO' | 'SOLICITADOS' | 'LAVANDERIA' | 'PRE_SOLICITUD' | 'CALIDAD';
 
 export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
   solicitudes,
@@ -45,7 +46,7 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
   onFinalizarOp,
   onDeleteOp,
   onOpenUserDirectory,
-  onNavigateTab = () => {},
+  onNavigateTab = () => { },
   onSyncWithSheets
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -67,8 +68,8 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
   // Modal State for WhatsApp Emergency Alerts (wa.me)
   const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
 
-  // All active items in the system with delay (> 3 days) and not finalized
-  const allAlerts = solicitudes.filter(s => s.tieneRetraso && s.estado !== 'FINALIZADO');
+  // All active items in the system with delay (> 3 days) excluding FINALIZADO and EVALUADO Y ENVIADO
+  const allAlerts = solicitudes.filter(isOpEnAlertaSla);
   const totalHistorico = solicitudes.length;
 
   // Real-time counts per area
@@ -76,16 +77,15 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
   const countSol = allAlerts.filter(s => s.estado === 'SOLICITADO').length;
   const countLav = allAlerts.filter(s => s.estado === 'LAVANDERIA').length;
   const countCal = allAlerts.filter(s => s.estado === 'CALIDAD').length;
-  const countEval = allAlerts.filter(s => s.estado === 'EVALUADO').length;
 
   const googleSheetsUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit?usp=sharing`;
 
   // Sync to Google Sheets ALERTAS tab automatically on mount & when alerts count changes
   useEffect(() => {
-    if (allAlerts.length > 0) {
+    if (solicitudes.length > 0) {
       syncAllAlertasToSheets(allAlerts);
     }
-  }, [allAlerts.length]);
+  }, [allAlerts.length, solicitudes.length]);
 
   // Filtered alerts by area and search query
   const filteredAlerts = allAlerts.filter(item => {
@@ -93,7 +93,6 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
     if (selectedAreaFilter === 'SOLICITADOS' && item.estado !== 'SOLICITADO') return false;
     if (selectedAreaFilter === 'LAVANDERIA' && item.estado !== 'LAVANDERIA') return false;
     if (selectedAreaFilter === 'CALIDAD' && item.estado !== 'CALIDAD') return false;
-    if (selectedAreaFilter === 'EVALUADO' && item.estado !== 'EVALUADO') return false;
 
     const q = searchTerm.toLowerCase().trim();
     if (!q) return true;
@@ -113,7 +112,7 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
   // Toggle OP checkbox
   const handleToggleOpSelection = (solicitud: SolicitudColcha) => {
     const key = solicitud.id;
-    setSelectedOpIds(prev => 
+    setSelectedOpIds(prev =>
       prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
     );
   };
@@ -142,7 +141,7 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
 
     setIsSyncingSheets(true);
     setSyncFeedback('Alimentando e ingresando OPs a la hoja ALERTAS de Google Sheets en tiempo real...');
-    
+
     try {
       if (onSyncWithSheets) {
         await onSyncWithSheets();
@@ -229,7 +228,7 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
             <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 animate-bounce" />
             <span>{syncFeedback}</span>
           </div>
-          
+
           <div className="flex items-center gap-2 flex-wrap shrink-0">
             {/* DIRECT LINK TO OPEN GOOGLE SHEETS */}
             <a
@@ -275,7 +274,7 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
 
       {/* 2. MAIN RED/DARK CONTAINER (EXACT DESIGN AS USER IMAGE 2) */}
       <div className="bg-white dark:bg-[#0c1017] border-2 border-rose-300 dark:border-rose-600/80 rounded-3xl p-3.5 sm:p-7 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_25px_rgba(255,255,255,0.05)] space-y-6 text-zinc-950 dark:text-white relative overflow-hidden">
-        
+
         {/* Glow accent */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500/10 dark:bg-rose-600/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -391,11 +390,10 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
             <button
               type="button"
               onClick={() => setSelectedAreaFilter('CONSOLIDADO')}
-              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                selectedAreaFilter === 'CONSOLIDADO'
+              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${selectedAreaFilter === 'CONSOLIDADO'
                   ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/40 ring-2 ring-rose-400/40'
                   : 'bg-zinc-100 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800'
-              }`}
+                }`}
             >
               <span>Consolidado</span>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 dark:bg-black/40 text-white">
@@ -407,11 +405,10 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
             <button
               type="button"
               onClick={() => setSelectedAreaFilter('SOLICITADOS')}
-              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                selectedAreaFilter === 'SOLICITADOS'
+              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${selectedAreaFilter === 'SOLICITADOS'
                   ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/40 ring-2 ring-amber-400/40'
                   : 'bg-zinc-100 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800'
-              }`}
+                }`}
             >
               <Plane className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
               <span>Solicitados</span>
@@ -424,11 +421,10 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
             <button
               type="button"
               onClick={() => setSelectedAreaFilter('LAVANDERIA')}
-              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                selectedAreaFilter === 'LAVANDERIA'
+              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${selectedAreaFilter === 'LAVANDERIA'
                   ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/40 ring-2 ring-sky-400/40'
                   : 'bg-zinc-100 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800'
-              }`}
+                }`}
             >
               <Droplets className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400" />
               <span>Lavandería</span>
@@ -441,11 +437,10 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
             <button
               type="button"
               onClick={() => setSelectedAreaFilter('PRE_SOLICITUD')}
-              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                selectedAreaFilter === 'PRE_SOLICITUD'
+              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${selectedAreaFilter === 'PRE_SOLICITUD'
                   ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/40 ring-2 ring-purple-400/40'
                   : 'bg-zinc-100 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800'
-              }`}
+                }`}
             >
               <Clock className="w-3.5 h-3.5 text-purple-500 dark:text-purple-400" />
               <span>Pre-Solicitud</span>
@@ -458,11 +453,10 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
             <button
               type="button"
               onClick={() => setSelectedAreaFilter('CALIDAD')}
-              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                selectedAreaFilter === 'CALIDAD'
+              className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${selectedAreaFilter === 'CALIDAD'
                   ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-2 ring-emerald-400/40'
                   : 'bg-zinc-100 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800'
-              }`}
+                }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
               <span>Calidad</span>
@@ -470,25 +464,6 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
                 {countCal}
               </span>
             </button>
-
-            {/* Evaluado */}
-            {countEval > 0 && (
-              <button
-                type="button"
-                onClick={() => setSelectedAreaFilter('EVALUADO')}
-                className={`px-3 py-1.5 rounded-full font-black text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                  selectedAreaFilter === 'EVALUADO'
-                    ? 'bg-teal-600 text-white shadow-lg shadow-teal-600/40 ring-2 ring-teal-400/40'
-                    : 'bg-zinc-100 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800'
-                }`}
-              >
-                <CheckCircle2 className="w-3.5 h-3.5 text-teal-500 dark:text-teal-400" />
-                <span>Evaluado</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-teal-100 dark:bg-teal-500/30 text-teal-800 dark:text-teal-300 font-bold">
-                  {countEval}
-                </span>
-              </button>
-            )}
           </div>
 
           {/* Search box right aligned */}
@@ -546,173 +521,172 @@ export const SlaAlertsList: React.FC<SlaAlertsListProps> = ({
               {/* Scrollable Container with dedicated max height and custom scrollbar */}
               <div className="overflow-x-auto max-h-[500px] overflow-y-auto custom-scroll">
                 <table className="w-full text-left text-xs font-mono border-collapse">
-                  
+
                   {/* Header Row (Sticky) */}
                   <thead className="sticky top-0 z-20 bg-zinc-100 dark:bg-zinc-950 shadow-sm">
                     <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-[10px] uppercase font-black">
-                    {isAdminUser(currentUser) && (
-                      <th className="py-3 px-3 w-8 text-center">
-                        <button
-                          type="button"
-                          onClick={handleToggleSelectAllVisible}
-                          title="Seleccionar / Desmarcar todas las OPs visibles"
-                          className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer"
-                        >
-                          {areAllVisibleSelected ? (
-                            <CheckSquare className="w-4 h-4 text-rose-600" />
-                          ) : (
-                            <Square className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />
-                          )}
-                        </button>
-                      </th>
-                    )}
-                    <th className="py-3 px-3.5 whitespace-nowrap">OP</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">REFERENCIA</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">TELA / COLOR / MTS</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">ÁREA ACTUAL</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">FECHA SOLICITUD</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">DÍAS HÁBILES</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">RETRASO SLA</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">RESPONSABLE</th>
-                    <th className="py-3 px-3.5 text-right whitespace-nowrap">ACCIONES</th>
-                  </tr>
-                </thead>
-
-                {/* Table Body */}
-                <tbody className="divide-y divide-zinc-200 dark:divide-zinc-900">
-                  {filteredAlerts.length === 0 ? (
-                    <tr>
-                      <td colSpan={isAdminUser(currentUser) ? 10 : 9} className="py-10 text-center text-zinc-500 dark:text-zinc-400 text-xs font-sans">
-                        ✓ No se encontraron alertas activas para el filtro seleccionado.
-                      </td>
+                      {isAdminUser(currentUser) && (
+                        <th className="py-3 px-3 w-8 text-center">
+                          <button
+                            type="button"
+                            onClick={handleToggleSelectAllVisible}
+                            title="Seleccionar / Desmarcar todas las OPs visibles"
+                            className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer"
+                          >
+                            {areAllVisibleSelected ? (
+                              <CheckSquare className="w-4 h-4 text-rose-600" />
+                            ) : (
+                              <Square className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />
+                            )}
+                          </button>
+                        </th>
+                      )}
+                      <th className="py-3 px-3.5 whitespace-nowrap">OP</th>
+                      <th className="py-3 px-3.5 whitespace-nowrap">REFERENCIA</th>
+                      <th className="py-3 px-3.5 whitespace-nowrap">TELA / COLOR / MTS</th>
+                      <th className="py-3 px-3.5 whitespace-nowrap">ÁREA ACTUAL</th>
+                      <th className="py-3 px-3.5 whitespace-nowrap">FECHA SOLICITUD</th>
+                      <th className="py-3 px-3.5 whitespace-nowrap">DÍAS HÁBILES</th>
+                      <th className="py-3 px-3.5 whitespace-nowrap">RETRASO SLA</th>
+                      <th className="py-3 px-3.5 whitespace-nowrap">RESPONSABLE</th>
+                      <th className="py-3 px-3.5 text-right whitespace-nowrap">ACCIONES</th>
                     </tr>
-                  ) : (
-                    filteredAlerts.map(item => {
-                      const isSelected = selectedOpIds.includes(item.id) || selectedOpIds.includes(item.op);
-                      const excesoSla = Math.max(0, item.diasHabiles - 3);
-                      const isCritical = item.esRetrasoCritico || item.diasHabiles > 5;
-                      const mtFormatted = item.codigoMt ? (item.codigoMt.includes('MT') ? item.codigoMt : `${item.codigoMt} (${item.rollos * 85} MT)`) : `${item.rollos * 85} MT`;
+                  </thead>
 
-                      return (
-                        <tr
-                          key={item.id}
-                          className={`transition-colors group text-zinc-800 dark:text-zinc-200 ${
-                            isSelected 
-                              ? 'bg-rose-50 dark:bg-rose-950/40 border-l-4 border-rose-500' 
-                              : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/60'
-                          }`}
-                        >
-                          {/* Column 0: Checkbox (Solo Admin) */}
-                          {isAdminUser(currentUser) && (
-                            <td className="py-3 px-3 text-center" onClick={(e) => e.stopPropagation()}>
-                              <button
-                                type="button"
-                                onClick={() => handleToggleOpSelection(item)}
-                                className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer"
-                              >
-                                {isSelected ? (
-                                  <CheckSquare className="w-4 h-4 text-rose-600" />
-                                ) : (
-                                  <Square className="w-4 h-4 text-zinc-400 dark:text-zinc-600" />
-                                )}
-                              </button>
-                            </td>
-                          )}
+                  {/* Table Body */}
+                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-900">
+                    {filteredAlerts.length === 0 ? (
+                      <tr>
+                        <td colSpan={isAdminUser(currentUser) ? 10 : 9} className="py-10 text-center text-zinc-500 dark:text-zinc-400 text-xs font-sans">
+                          ✓ No se encontraron alertas activas para el filtro seleccionado.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredAlerts.map(item => {
+                        const isSelected = selectedOpIds.includes(item.id) || selectedOpIds.includes(item.op);
+                        const excesoSla = Math.max(0, item.diasHabiles - 3);
+                        const isCritical = item.esRetrasoCritico || item.diasHabiles > 5;
+                        const mtFormatted = item.codigoMt ? (item.codigoMt.includes('MT') ? item.codigoMt : `${item.codigoMt} (${item.rollos * 85} MT)`) : `${item.rollos * 85} MT`;
 
-                          {/* Column 1: OP Pill */}
-                          <td className="py-3 px-3.5 whitespace-nowrap font-black">
-                            <span className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 font-mono text-[11px] block text-center shadow-sm">
-                              {item.op}
-                            </span>
-                          </td>
-
-                          {/* Column 2: REFERENCIA */}
-                          <td className="py-3 px-3.5 whitespace-nowrap font-black text-zinc-950 dark:text-white text-xs">
-                            {item.referencia}
-                          </td>
-
-                          {/* Column 3: TELA / COLOR / MTS */}
-                          <td className="py-3 px-3.5 whitespace-nowrap">
-                            <div className="space-y-0.5">
-                              <span className="font-bold text-zinc-950 dark:text-white block text-[11px]">
-                                {item.tela}
-                              </span>
-                              <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
-                                {item.color} • ({mtFormatted})
-                              </span>
-                            </div>
-                          </td>
-
-                          {/* Column 4: ÁREA ACTUAL */}
-                          <td className="py-3 px-3.5 whitespace-nowrap">
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950/80 border border-purple-300 dark:border-purple-500/50 text-purple-800 dark:text-purple-300">
-                              {item.areaActual}
-                            </span>
-                          </td>
-
-                          {/* Column 5: FECHA SOLICITUD */}
-                          <td className="py-3 px-3.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300 text-[11px]">
-                            {item.fechaCreacion}
-                          </td>
-
-                          {/* Column 6: DÍAS HÁBILES */}
-                          <td className="py-3 px-3.5 whitespace-nowrap font-black">
-                            <span className="text-zinc-950 dark:text-white text-xs">{item.diasHabiles} Días</span>
-                            <span className="text-[10px] text-zinc-500 dark:text-zinc-400 ml-1 font-normal">({item.horasEnProceso}h)</span>
-                          </td>
-
-                          {/* Column 7: RETRASO SLA PILL */}
-                          <td className="py-3 px-3.5 whitespace-nowrap">
-                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase text-white shadow-sm inline-block ${
-                              isCritical ? 'bg-rose-600' : 'bg-amber-600'
-                            }`}>
-                              +{excesoSla} Días
-                            </span>
-                          </td>
-
-                          {/* Column 8: RESPONSABLE */}
-                          <td className="py-3 px-3.5 whitespace-nowrap uppercase font-bold text-zinc-700 dark:text-zinc-300 text-[11px]">
-                            {item.inspector}
-                          </td>
-
-                          {/* Column 9: ACCIONES (VER FICHA & FINALIZAR/DEPURAR) */}
-                          <td className="py-3 px-3.5 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1.5">
-                              {/* VER FICHA BUTTON */}
-                              <button
-                                type="button"
-                                onClick={() => onViewDetail(item)}
-                                title="Ver Ficha Técnica y Etiqueta"
-                                className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white font-bold text-[10px] flex items-center gap-1 transition cursor-pointer border border-zinc-200 dark:border-zinc-700"
-                              >
-                                <Eye className="w-3 h-3" />
-                                <span>FICHA</span>
-                              </button>
-
-                              {/* DEPURAR / FINALIZAR BUTTON (SOLO ADMINISTRADOR EDWIN EN ESTADO EVALUADO) */}
-                              {isAdminUser(currentUser) && item.estado === 'EVALUADO' && onFinalizarOp && (
+                        return (
+                          <tr
+                            key={item.id}
+                            className={`transition-colors group text-zinc-800 dark:text-zinc-200 ${isSelected
+                                ? 'bg-rose-50 dark:bg-rose-950/40 border-l-4 border-rose-500'
+                                : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/60'
+                              }`}
+                          >
+                            {/* Column 0: Checkbox (Solo Admin) */}
+                            {isAdminUser(currentUser) && (
+                              <td className="py-3 px-3 text-center" onClick={(e) => e.stopPropagation()}>
                                 <button
                                   type="button"
-                                  onClick={() => handleDepurarAlerta(item)}
-                                  title="Finalizar OP y depurar de la hoja ALERTAS"
-                                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] uppercase flex items-center gap-1 transition cursor-pointer shadow-md active:scale-95"
+                                  onClick={() => handleToggleOpSelection(item)}
+                                  className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer"
                                 >
-                                  <Check className="w-3 h-3" />
-                                  <span>LIBERAR</span>
+                                  {isSelected ? (
+                                    <CheckSquare className="w-4 h-4 text-rose-600" />
+                                  ) : (
+                                    <Square className="w-4 h-4 text-zinc-400 dark:text-zinc-600" />
+                                  )}
                                 </button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+                              </td>
+                            )}
+
+                            {/* Column 1: OP Pill */}
+                            <td className="py-3 px-3.5 whitespace-nowrap font-black">
+                              <span className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 font-mono text-[11px] block text-center shadow-sm">
+                                {item.op}
+                              </span>
+                            </td>
+
+                            {/* Column 2: REFERENCIA */}
+                            <td className="py-3 px-3.5 whitespace-nowrap font-black text-zinc-950 dark:text-white text-xs">
+                              {item.referencia}
+                            </td>
+
+                            {/* Column 3: TELA / COLOR / MTS */}
+                            <td className="py-3 px-3.5 whitespace-nowrap">
+                              <div className="space-y-0.5">
+                                <span className="font-bold text-zinc-950 dark:text-white block text-[11px]">
+                                  {item.tela}
+                                </span>
+                                <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                  {item.color} • ({mtFormatted})
+                                </span>
+                              </div>
+                            </td>
+
+                            {/* Column 4: ÁREA ACTUAL */}
+                            <td className="py-3 px-3.5 whitespace-nowrap">
+                              <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950/80 border border-purple-300 dark:border-purple-500/50 text-purple-800 dark:text-purple-300">
+                                {item.areaActual}
+                              </span>
+                            </td>
+
+                            {/* Column 5: FECHA SOLICITUD */}
+                            <td className="py-3 px-3.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300 text-[11px]">
+                              {item.fechaCreacion}
+                            </td>
+
+                            {/* Column 6: DÍAS HÁBILES */}
+                            <td className="py-3 px-3.5 whitespace-nowrap font-black">
+                              <span className="text-zinc-950 dark:text-white text-xs">{item.diasHabiles} Días</span>
+                              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 ml-1 font-normal">({item.horasEnProceso}h)</span>
+                            </td>
+
+                            {/* Column 7: RETRASO SLA PILL */}
+                            <td className="py-3 px-3.5 whitespace-nowrap">
+                              <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase text-white shadow-sm inline-block ${isCritical ? 'bg-rose-600' : 'bg-amber-600'
+                                }`}>
+                                +{excesoSla} Días
+                              </span>
+                            </td>
+
+                            {/* Column 8: RESPONSABLE */}
+                            <td className="py-3 px-3.5 whitespace-nowrap uppercase font-bold text-zinc-700 dark:text-zinc-300 text-[11px]">
+                              {item.inspector}
+                            </td>
+
+                            {/* Column 9: ACCIONES (VER FICHA & FINALIZAR/DEPURAR) */}
+                            <td className="py-3 px-3.5 text-right whitespace-nowrap">
+                              <div className="flex items-center justify-end gap-1.5">
+                                {/* VER FICHA BUTTON */}
+                                <button
+                                  type="button"
+                                  onClick={() => onViewDetail(item)}
+                                  title="Ver Ficha Técnica y Etiqueta"
+                                  className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white font-bold text-[10px] flex items-center gap-1 transition cursor-pointer border border-zinc-200 dark:border-zinc-700"
+                                >
+                                  <Eye className="w-3 h-3" />
+                                  <span>FICHA</span>
+                                </button>
+
+                                {/* DEPURAR / FINALIZAR BUTTON (SOLO ADMINISTRADOR EDWIN EN ESTADO EVALUADO) */}
+                                {isAdminUser(currentUser) && item.estado === 'EVALUADO' && onFinalizarOp && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDepurarAlerta(item)}
+                                    title="Finalizar OP y depurar de la hoja ALERTAS"
+                                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] uppercase flex items-center gap-1 transition cursor-pointer shadow-md active:scale-95"
+                                  >
+                                    <Check className="w-3 h-3" />
+                                    <span>LIBERAR</span>
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+
 
         {/* BOTTOM FOOTER STATUS BAR */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 border-t border-zinc-200 dark:border-rose-950/80 pt-3">

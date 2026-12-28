@@ -9,7 +9,7 @@ import { SolicitudCard } from './SolicitudCard';
 import { SubNavTabs } from '../Navigation/SubNavTabs';
 import { FloatingScrollPill } from '../Common/FloatingScrollPill';
 import { TabType } from '../Navigation';
-import { getOpChronologicalTimestamp } from '../../services/slaCalculator';
+import { getOpChronologicalTimestamp, isOpEnAlertaSla } from '../../services/slaCalculator';
 import { UsuarioSTF, isAdminUser, canViewEvaluadoSection } from '../../services/authService';
 import { notificationService } from '../../services/notificationService';
 import { AdminSlaAlertBanner } from '../Alertas/AdminSlaAlertBanner';
@@ -106,7 +106,7 @@ export const BandejaView: React.FC<BandejaViewProps> = ({
   const delaysLav = solicitudes.filter(s => s.estado === 'LAVANDERIA' && s.tieneRetraso).length;
   const delaysCal = solicitudes.filter(s => s.estado === 'CALIDAD' && s.tieneRetraso).length;
   const delaysEval = solicitudes.filter(s => s.estado === 'EVALUADO' && s.tieneRetraso).length;
-  const alertCount = solicitudes.filter(s => s.tieneRetraso && s.estado !== 'FINALIZADO').length;
+  const alertCount = solicitudes.filter(isOpEnAlertaSla).length;
 
   /**
    * Helper de Búsqueda Inteligente Multicriterio (Bloque 1)

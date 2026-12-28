@@ -566,8 +566,8 @@ function doPost(e) {
           }
         }
 
-        // Si fue transferida a FINALIZADO, depurar de hoja ALERTAS
-        if (estadoFinalTrans === 'FINALIZADO') {
+        // Si fue transferida a EVALUADO Y ENVIADO o FINALIZADO, depurar de hoja ALERTAS
+        if (estadoFinalTrans === 'FINALIZADO' || estadoFinalTrans.indexOf('EVALUAD') !== -1) {
           var shAlTrans = ss.getSheetByName(SHEET_ALERTAS);
           if (shAlTrans && shAlTrans.getLastRow() > 1) {
             var vAlTrans = shAlTrans.getRange(2, 1, shAlTrans.getLastRow() - 1, 1).getValues();

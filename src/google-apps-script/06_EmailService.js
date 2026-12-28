@@ -477,7 +477,7 @@ function enviarReporteDiarioAutomaticoSLA() {
     var row = data[i];
     var op = row[5];
     var estado = String(row[9] || '').toUpperCase();
-    if (!op || estado === 'FINALIZADO') continue;
+    if (!op || estado === 'FINALIZADO' || estado.indexOf('EVALUAD') !== -1) continue;
 
     var diasHabiles = calcularDiasHabiles(row[0], now);
     if (diasHabiles > 3) {
